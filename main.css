@@ -1,0 +1,38 @@
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f4f4;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+    }
+    .footer {
+      text-align: center;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 0.9em;
+      color: #ffffff;
+      background-color: #353535;
+      padding: 4px;
+      position: fixed;
+    }
+
+    body {
+    margin: 0;
+    min-height: 100vh; /* Đảm bảo chiều cao nền luôn phủ kín ít nhất 100% màn hình */
+    
+    /* 👇 4 dòng quan trọng nhất để làm ảnh nền chuẩn đẹp */
+    background-image: url("images/christmas-tree-with-cones-city-street-illuminated-with-garland.jpg"); /* Đường dẫn tới file ảnh của bạn */
+    background-size: cover;          /* Tự động phóng to/thu nhỏ ảnh phủ kín màn hình mà không bị méo */
+    background-position: center;     /* Căn chính giữa bức ảnh làm tâm điểm */
+    background-repeat: no-repeat;    /* Cấm ảnh tự nhân bản lặp lại thành nhiều ô nhỏ */
+    background-attachment: fixed;    /* Giữ ảnh nền đứng yên khi bạn cuộn chuột */
+}
