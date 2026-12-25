@@ -36,3 +36,20 @@
     background-repeat: no-repeat;    /* Cấm ảnh tự nhân bản lặp lại thành nhiều ô nhỏ */
     background-attachment: fixed;    /* Giữ ảnh nền đứng yên khi bạn cuộn chuột */
 }
+  .nutbam {
+    /* 1. KÍCH THƯỚC BẤT KỲ */
+    width: 140px;              /* Chiều rộng của cục */
+    height: 140px;             /* Chiều cao của cục */
+    
+    /* 2. VỊ TRÍ BẤT KỲ TRÊN MÀN HÌNH */
+    top: 26px;                /* Cách mép trên màn hình 100px */
+    left: 545px;               /* Cách mép trái màn hình 300px */
+    position: absolute;          /* Cho phép đặt vị trí tuyệt đối trên màn hình */
+    /* 3. TRANG TRÍ CHO DỄ NHÌN */
+    background-color: #ff0000; /* Màu nền của cục */
+    color: white;              /* Màu chữ */
+    border-radius: 12px;       /* Bo tròn 4 góc */
+    padding: 20px;             /* Khoảng đệm bên trong */
+    box-sizing: border-box;    /* Khóa kích thước chuẩn 250x150px */
+    z-index: 999;              /* Nổi lên trên các thứ khác */
+}
