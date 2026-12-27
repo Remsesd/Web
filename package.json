@@ -1,0 +1,27 @@
+﻿{
+  "name": "web",
+  "version": "1.0.0",
+  "description": "web by n1hn",
+  "main": "menu.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:e2e": "playwright test",
+    "obscura": "obscura serve --port 9222 --allow-private-network",
+    "go": "node scripts/go.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Remsesd/Web.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Remsesd/Web/issues"
+  },
+  "homepage": "https://github.com/Remsesd/Web#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

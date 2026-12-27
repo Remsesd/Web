@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Cập nhật domain dưới đây khi triển khai (hiện trỏ về GitHub Pages của repo)
+Sitemap: https://remsesd.github.io/Web/sitemap.xml

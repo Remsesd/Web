@@ -1,12 +1,18 @@
-node_modules/
+﻿node_modules/
 package-lock.json
 *.log
-.test-results/
-playwright-report/
-.opencode/
-.agents/
-skills-lock.json
+
 # Playwright/Obscura generated files and caches
+.test-results/
+test-results/
+playwright-report/
 *.tmp
 *.cache
 .obscura/
+
+# Agent-only (local skills/config/docs, do not push)
+.agents/
+.opencode/
+.claude/
+skills-lock.json
+AGENTS.md

@@ -3,21 +3,322 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CHÚC MỪNG GIÁNG SINH</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c11">
+  <meta name="description" content="Đám Này - nơi NinhChimTo gom các dự án cá nhân, cập nhật và cộng đồng Discord.">
+  <title>Đám Này | Trang cá nhân của NinhChimTo</title>
+  <!-- Social preview (cập nhật og:url/og:image khi có domain riêng) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Đám Này">
+  <meta property="og:title" content="Đám Này | Trang cá nhân của NinhChimTo">
+  <meta property="og:description" content="Đám Này - nơi NinhChimTo gom các dự án cá nhân, cập nhật và cộng đồng Discord.">
+  <meta property="og:url" content="https://remsesd.github.io/Web/">
+  <meta property="og:image" content="https://remsesd.github.io/Web/logo/damnay.svg">
+  <meta property="og:locale" content="vi_VN">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://discord.gg">
   <link rel="stylesheet" href="main.css">
-  <link rel="icon" href="logo/damnay.svg" type="image/x-icon">
+  <link rel="icon" href="logo/damnay.svg" type="image/svg+xml">
+  <script src="menu.js" defer></script>
 </head>
-<body>
-  <main>
-    <h1>CHÚC MỪNG GIÁNG SINH</h1>
-    <p>ăn mừng giáng sinh cùng bi</p>
+<body class="home" data-page="home">
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Bỏ qua để tới nội dung</a>
 
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html" aria-label="Đám Này - Trang chủ" aria-current="page" data-i18n-aria="nav.home">
+        <span class="brand__mark" aria-hidden="true">
+          <img src="logo/damnay.svg" alt="" width="36" height="36">
+        </span>
+      </a>
+
+      <nav class="site-nav" id="primary-navigation" aria-label="Điều hướng chính" data-i18n-aria="nav.label">
+        <div class="nav-item">
+          <button class="nav-link nav-toggle" type="button" aria-expanded="false" aria-controls="info-submenu" aria-haspopup="true">
+            <span data-i18n="nav.info">Thông tin</span>
+            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 6 8 10.5 12.5 6"/>
+            </svg>
+          </button>
+          <div class="dropdown-menu" id="info-submenu">
+            <a class="dropdown-card" href="info.html#developer">
+              <svg class="dropdown-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21a8 8 0 0 0-16 0"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span class="dropdown-card__text">
+                <span class="dropdown-card__title" data-i18n="nav.developer">Nhà phát triển</span>
+                <span class="dropdown-card__desc" data-i18n="nav.developer.description">Về người xây dựng Đám Này</span>
+              </span>
+            </a>
+            <a class="dropdown-card" href="info.html#projects">
+              <svg class="dropdown-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/>
+                <path d="M3 12l9 4.5 9-4.5"/>
+                <path d="M3 16.5 12 21l9-4.5"/>
+              </svg>
+              <span class="dropdown-card__text">
+                <span class="dropdown-card__title" data-i18n="nav.projects">Dự án</span>
+                <span class="dropdown-card__desc" data-i18n="nav.projects.description">Các dự án đang làm</span>
+              </span>
+            </a>
+            <a class="dropdown-card" href="info.html#contact">
+              <svg class="dropdown-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span class="dropdown-card__text">
+                <span class="dropdown-card__title" data-i18n="nav.contact">Liên hệ</span>
+                <span class="dropdown-card__desc" data-i18n="nav.contact.description">Kết nối qua Discord</span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="nav.discord">Discord</span>
+          <svg class="icon-ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 11 11 5"/>
+            <path d="M6 5h5v5"/>
+          </svg>
+        </a>
+      </nav>
+
+      <div class="topbar__actions">
+        <div class="language-control">
+          <button class="language-toggle" type="button" aria-label="Ngôn ngữ VI" aria-expanded="false" aria-controls="language-menu" aria-haspopup="true" data-i18n-aria="language.select">
+            <svg class="globe" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3 12h18"/>
+              <path d="M12 3a14 14 0 0 1 4 9 14 14 0 0 1-4 9 14 14 0 0 1-4-9 14 14 0 0 1 4-9Z"/>
+            </svg>
+            <span class="language-code" data-i18n="language.code">VI</span>
+            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 6 8 10.5 12.5 6"/>
+            </svg>
+          </button>
+          <div class="language-menu" id="language-menu">
+            <button class="language-option" type="button" data-language="vi" aria-pressed="true">
+              <span data-i18n="language.vietnamese">Tiếng Việt</span>
+              <svg class="language-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 8.5 6.5 11.5 12.5 4.5"/>
+              </svg>
+            </button>
+            <button class="language-option" type="button" data-language="en" aria-pressed="false">
+              <span data-i18n="language.english">English</span>
+              <svg class="language-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 8.5 6.5 11.5 12.5 4.5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="primary-navigation">
+          <svg class="icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <button class="sidebar-backdrop" type="button" aria-label="Đóng menu" tabindex="-1"></button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <h1 class="hero__title">
+            <span data-i18n="home.titleIntro">Chào bạn, đây là</span>
+            <span class="hero__brand" data-i18n="home.titleBrand">Đám Này.</span>
+          </h1>
+          <p class="hero__lead" data-i18n="home.description">Nơi mình gom các dự án cá nhân, vài dòng cập nhật và một cộng đồng nhỏ trên Discord. Cứ xem qua, có gì muốn hỏi thì nhắn mình.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#projects">
+              <span data-i18n="home.cta.primary">Xem dự án</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3v10"/>
+                <path d="m4 9 4 4 4-4"/>
+              </svg>
+            </a>
+            <a class="btn btn--secondary" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="home.cta.secondary">Tham gia Discord</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 11 11 5"/>
+                <path d="M6 5h5v5"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero__card" aria-label="Đang làm" data-i18n-aria="home.now.label">
+          <div class="hero-card__head">
+            <span class="hero-card__label" data-i18n="home.now.label">Đang làm</span>
+            <span class="status status--green">
+              <span class="status__dot" aria-hidden="true"></span>
+              <span data-i18n="projects.status.active">Đang phát triển</span>
+            </span>
+          </div>
+          <div class="hero-card__project">
+            <span class="hero-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10" width="16" height="11" rx="2.5"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+              </svg>
+            </span>
+            <div>
+              <p class="hero-card__name">CoreVault</p>
+              <p class="hero-card__desc" data-i18n="home.now.desc">Dự án phần mềm cá nhân đang trong quá trình phát triển.</p>
+            </div>
+          </div>
+          <a class="hero-card__link" href="#projects">
+            <span data-i18n="home.now.link">Xem các dự án</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3v10"/>
+              <path d="m4 9 4 4 4-4"/>
+            </svg>
+          </a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section__title" id="projects-title" data-i18n="projects.title">Dự án</h2>
+          <p class="section__lead" data-i18n="projects.lead">Một vài thứ mình đang làm. Thông tin và liên kết sẽ được thêm khi có.</p>
+        </div>
+
+        <ul class="project-list" role="list">
+          <li class="project-row">
+            <span class="project-row__icon project-row__icon--accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10" width="16" height="11" rx="2.5"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+              </svg>
+            </span>
+            <div class="project-row__body">
+              <div class="project-row__top">
+                <h3 class="project-row__name">CoreVault</h3>
+                <span class="status status--green">
+                  <span class="status__dot" aria-hidden="true"></span>
+                  <span data-i18n="projects.status.active">Đang phát triển</span>
+                </span>
+              </div>
+              <p class="project-row__desc" data-i18n="projects.corevault.desc">Dự án phần mềm cá nhân đang phát triển. Chi tiết và liên kết tải sẽ được cập nhật khi sẵn sàng.</p>
+              <div class="project-row__meta">
+                <span class="project-row__meta-item">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21a8 8 0 0 0-16 0"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <span>NinhChimTo</span>
+                </span>
+                <span class="project-row__meta-item">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8Z"/>
+                    <circle cx="7.5" cy="7.5" r="1.5"/>
+                  </svg>
+                  <span data-i18n="projects.meta.personal">Dự án cá nhân</span>
+                </span>
+              </div>
+            </div>
+          </li>
+
+          <li class="project-row">
+            <span class="project-row__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="13" rx="2"/>
+                <path d="M8 21h8"/>
+                <path d="M12 17v4"/>
+              </svg>
+            </span>
+            <div class="project-row__body">
+              <div class="project-row__top">
+                <h3 class="project-row__name" data-i18n="projects.damnay.name">Trang Đám Này</h3>
+                <span class="status status--blue">
+                  <span class="status__dot" aria-hidden="true"></span>
+                  <span data-i18n="projects.status.live">Đang hoạt động</span>
+                </span>
+              </div>
+              <p class="project-row__desc" data-i18n="projects.damnay.desc">Chính trang web này. Nơi mình gom thông tin, dự án và liên kết cộng đồng.</p>
+              <div class="project-row__meta">
+                <span class="project-row__meta-item">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21a8 8 0 0 0-16 0"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <span>NinhChimTo</span>
+                </span>
+                <span class="project-row__meta-item">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="13" rx="2"/>
+                    <path d="M8 21h8"/>
+                    <path d="M12 17v4"/>
+                  </svg>
+                  <span data-i18n="projects.meta.website">Website</span>
+                </span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="container about">
+        <h2 class="section__title" id="about-title" data-i18n="about.title">Về Đám Này</h2>
+        <div class="about__body">
+          <p class="about__text" data-i18n="about.lead">Đám Này là trang cá nhân của NinhChimTo — nơi mình gom các dự án, chia sẻ điều đang làm và giữ liên lạc với mọi người. Đơn giản, dễ tìm và không vòng vo.</p>
+          <a class="text-link" href="info.html" data-i18n="about.link">Xem trang thông tin</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="contact-panel">
+          <div class="contact-panel__copy">
+            <h2 class="contact-panel__title" id="contact-title" data-i18n="contact.title">Có gì muốn hỏi?</h2>
+            <p class="contact-panel__desc" data-i18n="contact.lead">Mình thường ở trên Discord. Vào server để trò chuyện, góp ý hoặc theo dõi dự án mới.</p>
+          </div>
+          <div class="contact-panel__actions">
+            <a class="btn btn--primary" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="contact.discord.action">Mở Discord</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 11 11 5"/>
+                <path d="M6 5h5v5"/>
+              </svg>
+            </a>
+            <a class="btn btn--secondary" href="info.html">
+              <span data-i18n="contact.info.action">Trang thông tin</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <span class="brand__mark brand__mark--sm" aria-hidden="true">
+            <img src="logo/damnay.svg" alt="" width="28" height="28">
+          </span>
+          <p class="footer__tagline" data-i18n="footer.tagline">Trang cá nhân của NinhChimTo.</p>
+        </div>
+        <nav class="footer__nav" aria-label="Liên kết chân trang" data-i18n-aria="footer.nav">
+          <a class="footer__link" href="#projects" data-i18n="nav.projects_link">Dự án</a>
+          <a class="footer__link" href="info.html" data-i18n="nav.info">Thông tin</a>
+          <a class="footer__link" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">Discord</a>
+        </nav>
+      </div>
+      <div class="footer__bottom">
+        <span>© <span id="footer-year">2026</span> Đám Này</span>
+        <span data-i18n="footer.built">Xây bởi NinhChimTo</span>
+      </div>
+    </div>
+  </footer>
 </body>
-      <div class="footer">
-  
-  <p>&copy; 2024 CoreVault. All rights reserved.</p>
-
-
 </html>
