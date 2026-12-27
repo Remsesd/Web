@@ -5,5 +5,19 @@
   "plugins": [
     "superpowers@git+https://github.com/obra/superpowers.git#v7.1.0",
     "@dietrichgebert/ponytail@5.4.0"
+  ],
+  "models": [
+    {
+      "name": "airelay-claude",
+      "provider": {
+        "anthropic": {
+          "options": {
+            "baseURL": "https://api-origin.airelayzone.com/v1",
+            "apiKey": "sk-8b362325f4cb5913a91a76b99ca97b00fec8e5ed96fd4cb0bcf6d118505ec47e"
+          },
+          "npm": "@ai-sdk/anthropic"
+        }
+      }
+    }
   ]
 }
