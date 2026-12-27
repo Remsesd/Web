@@ -1,0 +1,12 @@
+node_modules/
+package-lock.json
+*.log
+.test-results/
+playwright-report/
+.opencode/
+.agents/
+skills-lock.json
+# Playwright/Obscura generated files and caches
+*.tmp
+*.cache
+.obscura/
