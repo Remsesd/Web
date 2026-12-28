@@ -37,7 +37,8 @@
     reset: '<path d="M4 4v5h5"/><path d="M4.5 9a8 8 0 1 1 1.8 8.4"/>',
     memes: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/>',
     audio: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
-    video: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>'
+    video: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>',
+    download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19h15"/>'
   };
 
   function icon(name, cls) {
@@ -82,6 +83,36 @@
     ai: "damnay:ai:v1",
     game: "damnay:game:v1"
   };
+  const API_STORE_KEY = "damnay:ai-api:v1";
+
+  function freshStudio() {
+    return {
+      loaded: false,
+      baseUrl: "",
+      key: "",
+      saved: true,
+      status: "disconnected",
+      error: "",
+      formError: "",
+      models: [],
+      groups: { image: [], video: [], other: [] },
+      draft: {
+        image: { model: "", prompt: "", size: "" },
+        video: { model: "", prompt: "", size: "", duration: "" }
+      },
+      busy: { image: false, video: false },
+      progress: { image: -1, video: -1 },
+      progressLabel: { image: "", video: "" },
+      genError: { image: "", video: "" },
+      result: { image: null, video: null },
+      abort: { image: null, video: null },
+      token: { image: 0, video: 0 },
+      modelsAbort: null,
+      modelsToken: 0,
+      videoCreatePath: "",
+      autoConnect: false
+    };
+  }
 
   function readJSON(key, validate) {
     try {
@@ -114,6 +145,7 @@
     activeChatId: null,
     gameBest: null,
     pending: null,
+    studio: freshStudio(),
     route: null,
     routeAbort: null,
     routeCleanup: []
@@ -542,10 +574,10 @@
         group: t("areas.community")
       });
     });
-    [["memes", "meme"], ["audio", "audio"], ["video", "video"]].forEach(([slug, kind]) => {
+    ["memes", "audio", "video"].forEach((slug) => {
       entries.push({
-        title: t("media." + kind + ".title"),
-        desc: t("media." + kind + ".lead"),
+        title: t("media." + slug + ".title"),
+        desc: t("media." + slug + ".lead"),
         href: "#/" + slug,
         group: t("areas.community")
       });
@@ -584,6 +616,7 @@
         "</div>";
       return;
     }
+    const trimmed = (query || "").trim();
     const groups = [];
     matches.slice(0, 24).forEach((entry) => {
       let g = groups.find((x) => x.name === entry.group);
@@ -594,7 +627,7 @@
       g.items.push(entry);
     });
     searchResults.innerHTML =
-      `<p class="search-count" role="status">${t(query && query.trim() ? "search.count" : "search.suggested", { n: matches.length })}</p>` +
+      (trimmed ? `<p class="search-count" role="status">${t("search.count", { n: matches.length })}</p>` : "") +
       groups
         .map(
           (g) =>
@@ -688,7 +721,6 @@
       '<div class="view-home">' +
         '<section class="hero" aria-labelledby="home-title">' +
           '<div class="hero__copy">' +
-            `<p class="stage-pill">${icon("ai", "icon icon--sm")}<span>${esc(loc(brand.stage))}</span></p>` +
             `<h1 id="home-title">${t("home.title")}</h1>` +
             `<p class="hero__lead">${t("home.lead")}</p>` +
             '<div class="hero__actions">' +
@@ -747,7 +779,10 @@
                 "</div>" +
                 `<h3 id="mod-ai-title" class="sr-only">${t("areas.ai")}</h3>` +
                 `<p class="module__note">${t("home.ai.note")}</p>` +
-                `<div class="module__actions"><a class="btn btn--outline btn--sm" href="#/ai">${t("home.ai.cta")}${icon("arrow", "icon icon--sm")}</a></div>` +
+                '<div class="module__actions">' +
+                  `<a class="btn btn--outline btn--sm" href="#/ai">${t("home.ai.cta")}${icon("arrow", "icon icon--sm")}</a>` +
+                  `<a class="text-link" href="#/ai/tools">${t("home.ai.studioCta")}${icon("arrow", "icon icon--sm")}</a>` +
+                "</div>" +
               "</div>" +
             "</article>" +
 
@@ -774,7 +809,7 @@
                     const seedCount = (DN.media && DN.media.seeds ? DN.media.seeds : []).filter((s) => s.kind === kind).length;
                     return (
                       `<li><a class="mini-media__row" href="#/${slug}">` +
-                        `${icon(iconName, "icon icon--sm")}<span>${t("media." + kind + ".title")}</span>` +
+                        `${icon(iconName, "icon icon--sm")}<span>${t("media." + slug + ".title")}</span>` +
                         `<span class="mini-media__count" data-media-count="${kind}">${seedCount}</span>` +
                         icon("arrow", "icon icon--sm") +
                       "</a></li>"
@@ -1665,18 +1700,1350 @@
     );
   }
 
-  function renderAITools() {
+  /* ----- AI image & video studio (bring your own API key) ---------------- */
+
+  const STUDIO_VIDEO_RE = /(video|\bsora\b|\bveo\b|\bkling\b|\brunway\b|gen-?3\b|\bseedance\b|\bhailuo\b|\bvidu\b|\bpixverse\b|\bmochi\b|\bltx\b|cogvideo|hunyuan-video|\bt2v\b|\bi2v\b|\bwan[0-9.]|\bluma\b|\bpika\b|\bhaiper\b)/i;
+  const STUDIO_IMAGE_RE = /(image|dall-?e|\bdalle\b|\bflux\b|\bsdxl\b|stable-?diffusion|\bsd[-_]?[0-9]|\bimagen\b|\bseedream\b|gpt-image|nano-?banana|\bbanana\b|\bmidjourney\b|\bideogram\b|\brecraft\b|\bkolors\b|\bcogview\b|\bhidream\b|\bt2i\b)/i;
+  let studioRid = 0;
+
+  class StudioError extends Error {
+    constructor(message, extra) {
+      super(message);
+      this.name = "StudioError";
+      if (extra) Object.assign(this, extra);
+    }
+  }
+
+  function normalizeBaseUrl(raw) {
+    let value = String(raw == null ? "" : raw).trim();
+    if (!value) return "";
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) value = "https://" + value;
+    let url;
+    try {
+      url = new URL(value);
+    } catch (_) {
+      return "";
+    }
+    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+    if (!url.hostname || url.search || url.hash) return "";
+    const path = url.pathname.replace(/\/+$/, "");
+    return url.origin + path;
+  }
+
+  function studioAuthHeaders(key, json) {
+    const headers = { Authorization: "Bearer " + key, Accept: "application/json" };
+    if (json) headers["Content-Type"] = "application/json";
+    return headers;
+  }
+
+  function extractApiError(data) {
+    if (!data) return "";
+    let value = "";
+    if (typeof data === "string") value = data;
+    else if (typeof data === "object") {
+      const e = data.error;
+      if (typeof e === "string") value = e;
+      else if (e && typeof e === "object") value = e.message || e.msg || e.detail || "";
+      if (!value) value = data.message || data.msg || data.detail || data.fail_reason || "";
+      if (value && typeof value === "object") value = value.message || "";
+    }
+    if (typeof value !== "string") return "";
+    return value.replace(/\s+/g, " ").trim().slice(0, 220);
+  }
+
+  function studioHttpMessage(status, detail) {
+    let base;
+    if (status === 401 || status === 403) base = t("studio.error.unauthorized", { status });
+    else if (status === 404) base = t("studio.error.notFound", { status });
+    else if (status === 405) base = t("studio.error.notSupported");
+    else if (status === 429) base = t("studio.error.rateLimit");
+    else if (status >= 500) base = t("studio.error.server", { status });
+    else base = t("studio.error.badRequest", { status });
+    return detail ? base + " — " + detail : base;
+  }
+
+  async function studioHttpError(res) {
+    let detail = "";
+    try {
+      detail = extractApiError(await res.json());
+    } catch (_) {
+      detail = "";
+    }
+    return new StudioError(studioHttpMessage(res.status, detail), { status: res.status });
+  }
+
+  function fetchWithTimeout(url, options, timeoutMs, externalCtrl) {
+    return new Promise((resolve, reject) => {
+      const ctrl = new AbortController();
+      let timedOut = false;
+      let settled = false;
+      const cleanup = () => {
+        clearTimeout(timer);
+        if (externalCtrl) externalCtrl.signal.removeEventListener("abort", onExternalAbort);
+      };
+      const onExternalAbort = () => {
+        try {
+          ctrl.abort();
+        } catch (_) {}
+      };
+      const timer = setTimeout(() => {
+        timedOut = true;
+        onExternalAbort();
+      }, timeoutMs);
+      if (externalCtrl) {
+        if (externalCtrl.signal.aborted) onExternalAbort();
+        else externalCtrl.signal.addEventListener("abort", onExternalAbort, { once: true });
+      }
+      fetch(url, Object.assign({}, options, { signal: ctrl.signal })).then(
+        (res) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(res);
+        },
+        (err) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (timedOut) reject(new StudioError(t("studio.error.timeout"), { timedOut: true }));
+          else if (externalCtrl && externalCtrl.signal.aborted) reject(new StudioError(t("studio.error.cancelled"), { cancelled: true }));
+          else if (err && (err.name === "AbortError" || err.name === "TimeoutError")) reject(new StudioError(t("studio.error.cancelled"), { cancelled: true }));
+          else reject(new StudioError(t("studio.error.network"), { network: true }));
+        }
+      );
+    });
+  }
+
+  function abortableDelay(ms, ctrl) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const cleanup = () => {
+        clearTimeout(timer);
+        ctrl.signal.removeEventListener("abort", onAbort);
+      };
+      const onAbort = () => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new StudioError(t("studio.error.cancelled"), { cancelled: true }));
+      };
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve();
+      }, ms);
+      if (ctrl.signal.aborted) onAbort();
+      else ctrl.signal.addEventListener("abort", onAbort, { once: true });
+    });
+  }
+
+  function describeStudioError(err) {
+    if (err && err.name === "StudioError" && err.message) return err.message;
+    return t("studio.error.unexpected");
+  }
+
+  function classifyModel(id, raw) {
+    const name = String(id || "").toLowerCase();
+    let meta = "";
+    if (raw && typeof raw === "object") {
+      const parts = [];
+      ["type", "task", "output_type", "output", "kind", "category", "capabilities", "tags"].forEach((k) => {
+        const v = raw[k];
+        if (typeof v === "string") parts.push(v);
+        else if (Array.isArray(v)) v.forEach((x) => { if (typeof x === "string") parts.push(x); });
+      });
+      meta = parts.join(" ").toLowerCase();
+    }
+    if (STUDIO_VIDEO_RE.test(name) || /text-to-video|image-to-video|video[-_ ]?generation/.test(meta)) return "video";
+    if (STUDIO_IMAGE_RE.test(name) || /text-to-image|image[-_ ]?generation/.test(meta)) return "image";
+    if (/\bvideo\b/.test(meta)) return "video";
+    if (/\bimage\b/.test(meta) && !/vision|embedding/.test(meta)) return "image";
+    return "other";
+  }
+
+  function parseModelList(json) {
+    let arr = null;
+    if (Array.isArray(json)) arr = json;
+    else if (json && typeof json === "object") {
+      if (Array.isArray(json.data)) arr = json.data;
+      else if (Array.isArray(json.models)) arr = json.models;
+      else if (Array.isArray(json.result)) arr = json.result;
+    }
+    if (!arr) return null;
+    const seen = new Set();
+    const out = [];
+    arr.forEach((item) => {
+      let id = "";
+      if (typeof item === "string") id = item;
+      else if (item && typeof item === "object") {
+        const v = item.id != null ? item.id : item.model != null ? item.model : item.name != null ? item.name : item.slug;
+        id = v == null ? "" : String(v);
+      }
+      id = id.trim();
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      out.push({ id, kind: classifyModel(id, item) });
+    });
+    return out;
+  }
+
+  function clearStudioGroups(s) {
+    s.models = [];
+    s.groups = { image: [], video: [], other: [] };
+    s.draft.image.model = "";
+    s.draft.video.model = "";
+  }
+
+  function revokeStudioResult(result) {
+    if (result && result.kind === "blob" && typeof result.url === "string" && result.url.startsWith("blob:")) {
+      try {
+        URL.revokeObjectURL(result.url);
+      } catch (_) {}
+    }
+  }
+
+  function clearStudioResult(s, kind) {
+    const prev = s.result[kind];
+    if (prev) revokeStudioResult(prev);
+    s.result[kind] = null;
+  }
+
+  function loadSavedStudio() {
+    const s = state.studio;
+    s.loaded = true;
+    const raw = readJSON(API_STORE_KEY);
+    if (
+      raw &&
+      typeof raw === "object" &&
+      typeof raw.baseUrl === "string" &&
+      typeof raw.key === "string" &&
+      raw.baseUrl.trim() &&
+      raw.key.trim()
+    ) {
+      const base = normalizeBaseUrl(raw.baseUrl);
+      if (base) {
+        s.baseUrl = base;
+        s.key = raw.key.trim();
+        s.saved = true;
+        s.autoConnect = true;
+      }
+    }
+  }
+
+  function persistStudio() {
+    const s = state.studio;
+    if (s.saved && s.baseUrl && s.key) writeJSON(API_STORE_KEY, { baseUrl: s.baseUrl, key: s.key });
+    else removeKey(API_STORE_KEY);
+  }
+
+  function abortStudioWork() {
+    const s = state.studio;
+    if (s.modelsAbort) {
+      try {
+        s.modelsAbort.abort();
+      } catch (_) {}
+      s.modelsAbort = null;
+    }
+    s.modelsToken++;
+    if (s.status === "connecting") {
+      s.status = "disconnected";
+      s.error = "";
+    }
+    ["image", "video"].forEach((kind) => {
+      if (s.abort[kind]) {
+        try {
+          s.abort[kind].abort();
+        } catch (_) {}
+        s.abort[kind] = null;
+      }
+      if (s.busy[kind]) {
+        s.token[kind]++;
+        s.busy[kind] = false;
+        s.progress[kind] = -1;
+        s.progressLabel[kind] = "";
+      }
+    });
+  }
+
+  function disconnectStudio() {
+    const s = state.studio;
+    abortStudioWork();
+    removeKey(API_STORE_KEY);
+    s.baseUrl = "";
+    s.key = "";
+    s.saved = true;
+    s.status = "disconnected";
+    s.error = "";
+    s.formError = "";
+    s.autoConnect = false;
+    s.videoCreatePath = "";
+    clearStudioGroups(s);
+    s.genError = { image: "", video: "" };
+    s.progress = { image: -1, video: -1 };
+    s.progressLabel = { image: "", video: "" };
+    clearStudioResult(s, "image");
+    clearStudioResult(s, "video");
+    syncStudioDom();
+    showToast(t("studio.disconnected"));
+  }
+
+  function cancelGeneration(kind) {
+    const s = state.studio;
+    if (!s.busy[kind]) return;
+    s.token[kind]++;
+    if (s.abort[kind]) {
+      try {
+        s.abort[kind].abort();
+      } catch (_) {}
+    }
+    s.abort[kind] = null;
+    s.busy[kind] = false;
+    s.progress[kind] = -1;
+    s.progressLabel[kind] = "";
+    s.genError[kind] = "";
+    syncStudioDom();
+    showToast(t("studio.cancelled"));
+  }
+
+  function setBtnContent(btn, busy, busyText, idleText) {
+    const sig = busy ? "busy" : "idle";
+    if (btn.dataset.busy === sig) return;
+    btn.dataset.busy = sig;
+    btn.innerHTML = busy ? `<span class="spinner" aria-hidden="true"></span><span>${esc(busyText)}</span>` : esc(idleText);
+  }
+
+  function modelListHtml(ids, kind) {
+    if (!ids.length) {
+      const emptyKey = kind === "image" ? "studio.modelEmpty.image" : "studio.modelEmpty.video";
+      return `<p class="studio-model-empty">${esc(t(emptyKey))}</p>`;
+    }
+    return ids
+      .map(
+        (id) =>
+          `<button class="studio-model${kind === "video" ? " studio-model--video" : ""}" type="button" data-studio="pick-model" data-kind="${kind}" data-model="${esc(id)}" aria-pressed="false">` +
+          `${icon("check", "icon studio-model__check")}<span class="studio-model__id">${esc(id)}</span>` +
+          "</button>"
+      )
+      .join("");
+  }
+
+  function syncModelSelect(sel, ids, current, emptyKey) {
+    if (!sel) return;
+    const sig = JSON.stringify(ids);
+    if (sel.dataset.sig !== sig) {
+      sel.dataset.sig = sig;
+      if (!ids.length) {
+        sel.innerHTML = `<option value="">${esc(t(emptyKey))}</option>`;
+      } else {
+        sel.innerHTML =
+          `<option value="">${esc(t("studio.modelPlaceholder"))}</option>` +
+          ids.map((id) => `<option value="${esc(id)}">${esc(id)}</option>`).join("");
+      }
+    }
+    const want = ids.indexOf(current) >= 0 ? current : "";
+    if (sel.value !== want) sel.value = want;
+    sel.disabled = !ids.length;
+  }
+
+  function syncStudioModels(view, s) {
+    const sig = JSON.stringify(s.groups);
+    const imgList = $("#studio-image-list", view);
+    const vidList = $("#studio-video-list", view);
+    if (imgList && imgList.dataset.sig !== sig) {
+      imgList.dataset.sig = sig;
+      imgList.innerHTML = modelListHtml(s.groups.image, "image");
+    }
+    if (vidList && vidList.dataset.sig !== sig) {
+      vidList.dataset.sig = sig;
+      vidList.innerHTML = modelListHtml(s.groups.video, "video");
+    }
+    const imgCount = $("#studio-image-count", view);
+    if (imgCount) imgCount.textContent = String(s.groups.image.length);
+    const vidCount = $("#studio-video-count", view);
+    if (vidCount) vidCount.textContent = String(s.groups.video.length);
+
+    syncModelSelect($("#studio-image-model", view), s.groups.image, s.draft.image.model, "studio.modelEmpty.image");
+    syncModelSelect($("#studio-video-model", view), s.groups.video, s.draft.video.model, "studio.modelEmpty.video");
+
+    const selected = [s.draft.image.model, s.draft.video.model];
+    const pressedSig = JSON.stringify([sig, selected]);
+    $$("[data-studio='pick-model']", view).forEach((btn) => {
+      const kind = btn.dataset.kind === "video" ? "video" : "image";
+      btn.setAttribute("aria-pressed", String((s.draft[kind].model || "") === btn.dataset.model));
+      btn.dataset.pressedSig = pressedSig;
+    });
+
+    const other = $("#studio-other", view);
+    if (other) {
+      other.hidden = !s.groups.other.length;
+      const summary = $("#studio-other-summary", other);
+      if (summary) summary.textContent = t("studio.models.other", { n: s.groups.other.length });
+      const list = $("#studio-other-list", other);
+      const otherSig = JSON.stringify(s.groups.other);
+      if (list && list.dataset.sig !== otherSig) {
+        list.dataset.sig = otherSig;
+        list.innerHTML = s.groups.other
+          .map(
+            (id) =>
+              `<button class="studio-other__chip" type="button" data-studio="copy-model" data-model="${esc(id)}" title="${esc(t("studio.copyModel"))}">${esc(id)}</button>`
+          )
+          .join("");
+      }
+    }
+  }
+
+  function studioResultCard(kind, r) {
+    const isImage = kind === "image";
+    const media = isImage
+      ? `<div class="studio-result__media studio-result__media--image"><img src="${esc(r.url)}" alt="${esc(t("studio.imageAlt"))}"></div>`
+      : `<div class="studio-result__media studio-result__media--video"><video src="${esc(r.url)}" controls playsinline preload="metadata"></video></div>`;
     return (
-      '<div class="view-ai-tools">' +
-        `<a class="back-link" href="#/ai">${icon("arrow", "icon icon--sm back-link__arrow")}${t("ai.backToChat")}</a>` +
-        `<header class="page-head"><div><h1>${t("ai.toolsTitle")}</h1><p class="page-lead">${t("ai.toolsLead")}</p></div></header>` +
-        '<div class="empty-state empty-state--panel">' +
-          `<div class="empty-state__icon">${icon("ai")}</div>` +
-          `<h2>${t("ai.toolsEmptyTitle")}</h2><p>${t("ai.toolsEmptyBody")}</p>` +
-          `<a class="btn btn--outline" href="#/ai">${t("ai.backToChat")}</a>` +
+      '<div class="studio-result__card">' +
+        media +
+        '<div class="studio-result__meta">' +
+          `<span class="studio-result__badge">${icon(isImage ? "memes" : "video", "icon icon--sm")}${esc(t(isImage ? "studio.result.image" : "studio.result.video"))}</span>` +
+          `<span class="studio-result__model">${esc(r.model || "")}</span>` +
+          `<button class="btn btn--outline btn--sm" type="button" data-studio="download-${kind}">${icon("download", "icon icon--sm")}${esc(t("studio.download"))}</button>` +
+          `<p class="studio-result__prompt">${esc(r.prompt || "")}</p>` +
         "</div>" +
       "</div>"
     );
+  }
+
+  function syncStudioPanel(view, s, kind) {
+    const d = s.draft[kind];
+    const promptEl = $(`#studio-${kind}-prompt`, view);
+    if (promptEl && promptEl.value !== (d.prompt || "")) promptEl.value = d.prompt || "";
+    const sizeSel = $(`#studio-${kind}-size`, view);
+    if (sizeSel && sizeSel.value !== (d.size || "")) sizeSel.value = d.size || "";
+    if (kind === "video") {
+      const durSel = $("#studio-video-duration", view);
+      if (durSel && durSel.value !== (d.duration || "")) durSel.value = d.duration || "";
+    }
+
+    const busy = Boolean(s.busy[kind]);
+    const connected = s.status === "connected" && Boolean(s.key && s.baseUrl);
+    const submit = $(`#studio-${kind}-submit`, view);
+    if (submit) {
+      submit.disabled = busy || !connected;
+      setBtnContent(
+        submit,
+        busy,
+        t(kind === "image" ? "studio.image.workingBtn" : "studio.video.workingBtn"),
+        t(kind === "image" ? "studio.image.submit" : "studio.video.submit")
+      );
+    }
+    const cancel = $(`#studio-${kind}-cancel`, view);
+    if (cancel) cancel.hidden = !busy;
+
+    const err = s.genError[kind] || "";
+    const errEl = $(`#studio-${kind}-error`, view);
+    if (errEl) {
+      errEl.hidden = !err;
+      if (errEl.textContent !== err) errEl.textContent = err;
+    }
+
+    const prog = $(`#studio-${kind}-progress`, view);
+    if (prog) {
+      prog.hidden = !busy;
+      const label = $(`#studio-${kind}-progress-label`, view);
+      if (label) {
+        const text = s.progressLabel[kind] || t(kind === "image" ? "studio.image.working" : "studio.video.working");
+        if (label.textContent !== text) label.textContent = text;
+      }
+      if (kind === "video") {
+        const pct = Math.max(0, Math.min(100, typeof s.progress.video === "number" ? s.progress.video : 0));
+        const bar = $("#studio-video-bar", view);
+        if (bar && Number(bar.value) !== Math.round(pct)) bar.value = pct;
+        const pctEl = $("#studio-video-pct", view);
+        if (pctEl) {
+          const txt = Math.round(pct) + "%";
+          if (pctEl.textContent !== txt) pctEl.textContent = txt;
+        }
+      }
+    }
+
+    const output = $(`#studio-${kind}-output`, view);
+    if (output) {
+      const r = s.result[kind];
+      const resultSig = r ? String(r.rid) : "";
+      if (output.dataset.sig !== resultSig) {
+        output.dataset.sig = resultSig;
+        output.innerHTML = r ? studioResultCard(kind, r) : "";
+      }
+    }
+  }
+
+  function syncStudioDom() {
+    const view = $("#view");
+    if (!view || !$(".view-studio", view)) return;
+    const s = state.studio;
+    const baseInput = $("#studio-base-url", view);
+    const keyInput = $("#studio-key", view);
+    const saveInput = $("#studio-save", view);
+    if (baseInput && baseInput.value !== (s.baseUrl || "")) baseInput.value = s.baseUrl || "";
+    if (keyInput && keyInput.value !== (s.key || "")) keyInput.value = s.key || "";
+    if (saveInput && saveInput.checked !== Boolean(s.saved)) saveInput.checked = Boolean(s.saved);
+
+    const connecting = s.status === "connecting";
+    const connectBtn = $("#studio-connect-btn", view);
+    if (connectBtn) {
+      connectBtn.disabled = connecting;
+      setBtnContent(connectBtn, connecting, t("studio.connecting"), t("studio.connect.btn"));
+    }
+    const disconnectBtn = $("[data-studio='disconnect']", view);
+    if (disconnectBtn) {
+      const canDisconnect = Boolean(s.baseUrl || s.key || s.status !== "disconnected" || s.models.length);
+      disconnectBtn.hidden = !canDisconnect;
+    }
+    const statusEl = $("#studio-status", view);
+    if (statusEl) {
+      statusEl.dataset.state = s.status;
+      let text;
+      if (s.status === "connected") text = t("studio.status.connected", { n: s.models.length });
+      else if (s.status === "connecting") text = t("studio.status.connecting");
+      else if (s.status === "error") text = s.error || t("studio.status.error");
+      else text = t("studio.status.idle");
+      if (statusEl.textContent !== text) statusEl.textContent = text;
+    }
+    const connErr = s.formError || (s.status === "error" ? s.error : "");
+    const errEl = $("#studio-connect-error", view);
+    if (errEl) {
+      errEl.hidden = !connErr;
+      if (errEl.textContent !== connErr) errEl.textContent = connErr;
+    }
+
+    const modelsSection = $("#studio-models", view);
+    if (modelsSection) modelsSection.hidden = !(s.status === "connected" || s.models.length);
+    if (s.status === "connected" || s.models.length) syncStudioModels(view, s);
+    syncStudioPanel(view, s, "image");
+    syncStudioPanel(view, s, "video");
+  }
+
+  async function loadStudioModels() {
+    const s = state.studio;
+    if (!s.baseUrl || !s.key) return;
+    if (s.modelsAbort) {
+      try {
+        s.modelsAbort.abort();
+      } catch (_) {}
+    }
+    s.modelsToken++;
+    const token = s.modelsToken;
+    const ctrl = new AbortController();
+    s.modelsAbort = ctrl;
+    s.status = "connecting";
+    s.error = "";
+    s.formError = "";
+    clearStudioGroups(s);
+    syncStudioDom();
+    try {
+      const res = await fetchWithTimeout(
+        s.baseUrl + "/models",
+        { method: "GET", headers: studioAuthHeaders(s.key, false), cache: "no-store" },
+        25000,
+        ctrl
+      );
+      if (token !== s.modelsToken) return;
+      if (!res.ok) throw await studioHttpError(res);
+      let json;
+      try {
+        json = await res.json();
+      } catch (_) {
+        throw new StudioError(t("studio.error.badModels"));
+      }
+      if (token !== s.modelsToken) return;
+      const models = parseModelList(json);
+      if (!models) throw new StudioError(t("studio.error.badModels"));
+      s.models = models;
+      s.groups = {
+        image: models.filter((m) => m.kind === "image").map((m) => m.id),
+        video: models.filter((m) => m.kind === "video").map((m) => m.id),
+        other: models.filter((m) => m.kind === "other").map((m) => m.id),
+      };
+      if (s.groups.image.indexOf(s.draft.image.model) < 0) s.draft.image.model = s.groups.image[0] || "";
+      if (s.groups.video.indexOf(s.draft.video.model) < 0) s.draft.video.model = s.groups.video[0] || "";
+      s.status = "connected";
+      s.error = "";
+      s.videoCreatePath = "";
+      persistStudio();
+    } catch (err) {
+      if (token !== s.modelsToken) return;
+      if (err && err.cancelled) return;
+      s.status = "error";
+      s.error = describeStudioError(err);
+      clearStudioGroups(s);
+    } finally {
+      if (token === s.modelsToken) {
+        s.modelsAbort = null;
+        syncStudioDom();
+      }
+    }
+  }
+
+  function extractImageItem(json) {
+    if (!json) return null;
+    let item = json;
+    if (Array.isArray(json.data) && json.data.length) item = json.data[0];
+    else if (Array.isArray(json.images) && json.images.length) item = json.images[0];
+    else if (Array.isArray(json.output) && json.output.length) item = json.output[0];
+    if (typeof item === "string") {
+      if (/^(https?:|data:)/i.test(item)) return { url: item, b64: "", mime: "" };
+      return { url: "", b64: item, mime: "" };
+    }
+    if (!item || typeof item !== "object") return null;
+    const b64 = item.b64_json || item.base64 || item.image_base64;
+    let url = item.url || item.image_url || item.output_url || "";
+    if (!url && typeof item.image === "string") {
+      if (/^(https?:|data:)/i.test(item.image)) url = item.image;
+    }
+    let b64Value = typeof b64 === "string" ? b64 : "";
+    if (!b64Value && typeof item.image === "string" && !/^(https?:|data:)/i.test(item.image)) b64Value = item.image;
+    if (!url && typeof item.image === "string" && /^[A-Za-z0-9+/=\s]+$/.test(item.image) && item.image.length > 64) b64Value = item.image;
+    return {
+      url: typeof url === "string" ? url : "",
+      b64: b64Value,
+      mime: item.mime_type || item.mimeType || item.content_type || "",
+    };
+  }
+
+  function guessImageMime(b64) {
+    const head = b64.slice(0, 8);
+    if (head.startsWith("/9j/")) return "image/jpeg";
+    if (head.startsWith("UklGR")) return "image/webp";
+    if (head.startsWith("R0lG")) return "image/gif";
+    return "image/png";
+  }
+
+  function extractVideoUrl(json) {
+    if (!json || typeof json !== "object") return "";
+    const found = [];
+    const push = (v) => {
+      if (typeof v === "string" && v.trim()) found.push(v.trim());
+    };
+    push(json.url);
+    push(json.video_url);
+    push(json.videoUrl);
+    push(json.output_url);
+    push(json.download_url);
+    push(json.result_url);
+    const nested = [];
+    if (Array.isArray(json.data)) {
+      nested.push(json.data[0]);
+    } else {
+      nested.push(json.data);
+    }
+    nested.push(json.result, json.output, json.video, json.content, json.response);
+    nested.forEach((n) => {
+      if (n && typeof n === "object") {
+        push(n.url);
+        push(n.video_url);
+        push(n.videoUrl);
+        push(n.output_url);
+        push(n.download_url);
+        if (typeof n.video === "string") push(n.video);
+      }
+    });
+    for (const cand of found) {
+      if (/^(https?:|data:|blob:)/i.test(cand)) return cand;
+    }
+    return "";
+  }
+
+  function extractVideoB64(json) {
+    if (!json || typeof json !== "object") return "";
+    const pick = (o) => {
+      if (!o || typeof o !== "object") return "";
+      const v = o.video_base64 || o.b64_json || o.video_b64;
+      return typeof v === "string" && v.trim() ? v.trim() : "";
+    };
+    let v = pick(json);
+    if (v) return v;
+    const list = [json.result, json.video];
+    if (Array.isArray(json.data)) list.unshift(json.data[0]);
+    else list.unshift(json.data);
+    for (const n of list) {
+      v = pick(n);
+      if (v) return v;
+    }
+    return "";
+  }
+
+  function extractTaskId(json) {
+    if (!json || typeof json !== "object") return "";
+    const pick = (o) => {
+      if (!o || typeof o !== "object") return "";
+      const v = o.id != null ? o.id : o.task_id != null ? o.task_id : o.taskId != null ? o.taskId : o.request_id != null ? o.request_id : o.generation_id != null ? o.generation_id : o.job_id;
+      return typeof v === "string" || typeof v === "number" ? String(v) : "";
+    };
+    let id = pick(json);
+    if (id) return id;
+    const list = [];
+    if (Array.isArray(json.data)) list.push(json.data[0]);
+    else list.push(json.data);
+    list.push(json.result, json.task);
+    for (const n of list) {
+      id = pick(n);
+      if (id) return id;
+    }
+    return "";
+  }
+
+  function extractVideoStatus(json) {
+    if (!json || typeof json !== "object") return "";
+    const read = (o) => {
+      if (!o || typeof o !== "object") return "";
+      const v = o.status || o.state || o.task_status || o.taskStatus;
+      return typeof v === "string" ? v.trim().toLowerCase() : "";
+    };
+    let st = read(json);
+    if (st) return st;
+    const list = [];
+    if (Array.isArray(json.data)) list.push(json.data[0]);
+    else list.push(json.data);
+    list.push(json.result, json.task);
+    for (const n of list) {
+      st = read(n);
+      if (st) return st;
+    }
+    return "";
+  }
+
+  function isStudioDoneStatus(status) {
+    return ["completed", "complete", "succeeded", "success", "done", "finished"].indexOf(status) >= 0;
+  }
+
+  function isStudioFailedStatus(status) {
+    return ["failed", "failure", "error", "errored", "cancelled", "canceled", "rejected", "expired"].indexOf(status) >= 0;
+  }
+
+  function resolveMediaUrl(raw, baseUrl) {
+    if (!raw) return "";
+    if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
+    try {
+      return new URL(raw, baseUrl + "/").href;
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  async function finalizeRemoteVideo(s, ctrl, rawUrl) {
+    const url = resolveMediaUrl(rawUrl, s.baseUrl);
+    if (/^data:/i.test(url)) return { url, kind: "data", mime: "video/mp4" };
+    if (/^blob:/i.test(url)) return { url, kind: "blob", mime: "video/mp4" };
+    try {
+      const target = new URL(url);
+      const base = new URL(s.baseUrl);
+      if (target.origin === base.origin) {
+        const res = await fetchWithTimeout(url, { method: "GET", headers: { Authorization: "Bearer " + s.key } }, 120000, ctrl);
+        if (res.ok) {
+          const blob = await res.blob();
+          return { url: URL.createObjectURL(blob), kind: "blob", mime: blob.type || "video/mp4" };
+        }
+      }
+    } catch (err) {
+      if (err && err.cancelled) throw err;
+    }
+    return { url, kind: "url", mime: "video/mp4" };
+  }
+
+  async function fetchVideoContent(s, ctrl, createBase, taskId) {
+    const id = encodeURIComponent(taskId);
+    const candidates =
+      createBase === "/video/generations"
+        ? ["/video/generations/" + id + "/content", "/videos/" + id + "/content"]
+        : ["/videos/" + id + "/content", "/video/generations/" + id + "/content"];
+    let lastStatus = 0;
+    for (const path of candidates) {
+      const res = await fetchWithTimeout(s.baseUrl + path, { method: "GET", headers: { Authorization: "Bearer " + s.key } }, 180000, ctrl);
+      if (res.ok) {
+        const type = (res.headers.get("content-type") || "").toLowerCase();
+        if (type.indexOf("json") >= 0) {
+          let json = null;
+          try {
+            json = await res.json();
+          } catch (_) {}
+          const u = extractVideoUrl(json);
+          if (u) return finalizeRemoteVideo(s, ctrl, u);
+          continue;
+        }
+        const blob = await res.blob();
+        if (!blob.size) continue;
+        const typed = blob.type ? blob : new Blob([blob], { type: "video/mp4" });
+        return { url: URL.createObjectURL(typed), kind: "blob", mime: typed.type || "video/mp4" };
+      }
+      lastStatus = res.status;
+      if (res.status !== 404 && res.status !== 405) throw await studioHttpError(res);
+    }
+    throw new StudioError(lastStatus ? studioHttpMessage(lastStatus, "") : t("studio.error.noVideo"), { status: lastStatus });
+  }
+
+  async function pollVideoTask(s, ctrl, token, taskId, createPath) {
+    const base = createPath === "/video/generations" ? "/video/generations" : "/videos";
+    const started = Date.now();
+    let attempt = 0;
+    const maxMs = 10 * 60 * 1000;
+    while (true) {
+      if (token !== s.token.video) return null;
+      await abortableDelay(attempt === 0 ? 1200 : 2500, ctrl);
+      attempt++;
+      if (token !== s.token.video) return null;
+      s.progress.video = Math.min(94, 10 + Math.round(((Date.now() - started) / 60000) * 84));
+      s.progressLabel.video = t("studio.video.polling", { n: attempt });
+      syncStudioDom();
+      const res = await fetchWithTimeout(
+        s.baseUrl + base + "/" + encodeURIComponent(taskId),
+        { method: "GET", headers: studioAuthHeaders(s.key, false), cache: "no-store" },
+        30000,
+        ctrl
+      );
+      if (token !== s.token.video) return null;
+      if (!res.ok) throw await studioHttpError(res);
+      let json;
+      try {
+        json = await res.json();
+      } catch (_) {
+        throw new StudioError(t("studio.error.badResponse"));
+      }
+      const status = extractVideoStatus(json);
+      const apiProgress = Number(json && json.progress);
+      if (Number.isFinite(apiProgress) && apiProgress >= 0 && apiProgress <= 100) {
+        s.progress.video = Math.max(s.progress.video, Math.min(98, Math.round(apiProgress)));
+      }
+      if (isStudioDoneStatus(status)) {
+        const inline = extractVideoB64(json);
+        if (inline) return { url: "data:video/mp4;base64," + inline.replace(/\s+/g, ""), kind: "data", mime: "video/mp4" };
+        const url = extractVideoUrl(json);
+        if (url) return finalizeRemoteVideo(s, ctrl, url);
+        s.progressLabel.video = t("studio.video.fetching");
+        syncStudioDom();
+        return fetchVideoContent(s, ctrl, base, taskId);
+      }
+      if (isStudioFailedStatus(status)) {
+        const detail = extractApiError(json) || status;
+        throw new StudioError(t("studio.error.generationFailed") + (detail ? " — " + detail : ""));
+      }
+      if (Date.now() - started > maxMs) throw new StudioError(t("studio.error.timeout"));
+    }
+  }
+
+  async function generateStudioImage() {
+    const s = state.studio;
+    if (s.busy.image) return;
+    if (s.status !== "connected" || !s.baseUrl || !s.key) {
+      s.genError.image = t("studio.error.notConnected");
+      syncStudioDom();
+      return;
+    }
+    const prompt = (s.draft.image.prompt || "").trim();
+    const model = s.draft.image.model || "";
+    const size = s.draft.image.size || "";
+    if (!model) {
+      s.genError.image = t("studio.error.needModel");
+      syncStudioDom();
+      return;
+    }
+    if (!prompt) {
+      s.genError.image = t("studio.error.needPrompt");
+      syncStudioDom();
+      return;
+    }
+    const token = ++s.token.image;
+    const ctrl = new AbortController();
+    s.abort.image = ctrl;
+    s.busy.image = true;
+    s.genError.image = "";
+    s.progress.image = -1;
+    s.progressLabel.image = "";
+    syncStudioDom();
+    try {
+      const body = { model, prompt, n: 1 };
+      if (size) body.size = size;
+      const res = await fetchWithTimeout(
+        s.baseUrl + "/images/generations",
+        { method: "POST", headers: studioAuthHeaders(s.key, true), body: JSON.stringify(body) },
+        180000,
+        ctrl
+      );
+      if (token !== s.token.image) return;
+      if (!res.ok) throw await studioHttpError(res);
+      let json;
+      try {
+        json = await res.json();
+      } catch (_) {
+        throw new StudioError(t("studio.error.badResponse"));
+      }
+      if (token !== s.token.image) return;
+      const item = extractImageItem(json);
+      if (!item || (!item.url && !item.b64)) throw new StudioError(t("studio.error.noImage"));
+      let url = "";
+      let kind = "url";
+      let mime = item.mime || "image/png";
+      if (item.b64) {
+        const clean = item.b64.replace(/\s+/g, "");
+        if (!mime || mime.indexOf("image/") !== 0) mime = guessImageMime(clean);
+        url = "data:" + mime + ";base64," + clean;
+        kind = "data";
+      } else {
+        url = item.url;
+        kind = /^(data|blob):/i.test(url) ? "data" : "url";
+      }
+      const prev = s.result.image;
+      if (prev) revokeStudioResult(prev);
+      s.result.image = { rid: ++studioRid, url, kind, mime, model, prompt, at: Date.now() };
+    } catch (err) {
+      if (token !== s.token.image) return;
+      if (err && err.cancelled) return;
+      s.genError.image = describeStudioError(err);
+    } finally {
+      if (token === s.token.image) {
+        s.busy.image = false;
+        s.progress.image = -1;
+        s.progressLabel.image = "";
+        s.abort.image = null;
+        syncStudioDom();
+      }
+    }
+  }
+
+  async function generateStudioVideo() {
+    const s = state.studio;
+    if (s.busy.video) return;
+    if (s.status !== "connected" || !s.baseUrl || !s.key) {
+      s.genError.video = t("studio.error.notConnected");
+      syncStudioDom();
+      return;
+    }
+    const prompt = (s.draft.video.prompt || "").trim();
+    const model = s.draft.video.model || "";
+    const size = s.draft.video.size || "";
+    const duration = s.draft.video.duration || "";
+    if (!model) {
+      s.genError.video = t("studio.error.needModel");
+      syncStudioDom();
+      return;
+    }
+    if (!prompt) {
+      s.genError.video = t("studio.error.needPrompt");
+      syncStudioDom();
+      return;
+    }
+    const token = ++s.token.video;
+    const ctrl = new AbortController();
+    s.abort.video = ctrl;
+    s.busy.video = true;
+    s.genError.video = "";
+    s.progress.video = 3;
+    s.progressLabel.video = t("studio.video.queued");
+    syncStudioDom();
+    try {
+      const body = { model, prompt };
+      if (size) body.size = size;
+      if (duration) {
+        const n = Number(duration);
+        body.seconds = Number.isFinite(n) ? n : duration;
+      }
+      let createPath = s.videoCreatePath || "/videos";
+      let res = await fetchWithTimeout(
+        s.baseUrl + createPath,
+        { method: "POST", headers: studioAuthHeaders(s.key, true), body: JSON.stringify(body) },
+        60000,
+        ctrl
+      );
+      if ((res.status === 404 || res.status === 405) && createPath === "/videos") {
+        createPath = "/video/generations";
+        res = await fetchWithTimeout(
+          s.baseUrl + createPath,
+          { method: "POST", headers: studioAuthHeaders(s.key, true), body: JSON.stringify(body) },
+          60000,
+          ctrl
+        );
+      }
+      if (token !== s.token.video) return;
+      if (!res.ok) throw await studioHttpError(res);
+      if (createPath !== "/videos") s.videoCreatePath = createPath;
+      s.progress.video = 8;
+      syncStudioDom();
+      let json;
+      try {
+        json = await res.json();
+      } catch (_) {
+        throw new StudioError(t("studio.error.badResponse"));
+      }
+      if (token !== s.token.video) return;
+      const inline = extractVideoB64(json);
+      const mediaUrl = extractVideoUrl(json);
+      const taskId = extractTaskId(json);
+      const status = extractVideoStatus(json);
+      let out = null;
+      if (inline) {
+        out = { url: "data:video/mp4;base64," + inline.replace(/\s+/g, ""), kind: "data", mime: "video/mp4" };
+      } else if (mediaUrl) {
+        out = await finalizeRemoteVideo(s, ctrl, mediaUrl);
+      } else if (isStudioFailedStatus(status)) {
+        const detail = extractApiError(json) || status;
+        throw new StudioError(t("studio.error.generationFailed") + (detail ? " — " + detail : ""));
+      } else if (taskId) {
+        if (isStudioDoneStatus(status)) {
+          s.progressLabel.video = t("studio.video.fetching");
+          syncStudioDom();
+          out = await fetchVideoContent(s, ctrl, createPath === "/video/generations" ? "/video/generations" : "/videos", taskId);
+        } else {
+          out = await pollVideoTask(s, ctrl, token, taskId, createPath);
+        }
+      } else {
+        throw new StudioError(t("studio.error.noVideo"));
+      }
+      if (token !== s.token.video) {
+        if (out && out.kind === "blob") URL.revokeObjectURL(out.url);
+        return;
+      }
+      if (!out || !out.url) throw new StudioError(t("studio.error.noVideo"));
+      const prev = s.result.video;
+      if (prev) revokeStudioResult(prev);
+      s.result.video = {
+        rid: ++studioRid,
+        url: out.url,
+        kind: out.kind || "url",
+        mime: out.mime || "video/mp4",
+        model,
+        prompt,
+        at: Date.now(),
+      };
+      s.progress.video = 100;
+    } catch (err) {
+      if (token !== s.token.video) return;
+      if (err && err.cancelled) return;
+      s.genError.video = describeStudioError(err);
+    } finally {
+      if (token === s.token.video) {
+        s.busy.video = false;
+        s.progress.video = -1;
+        s.progressLabel.video = "";
+        s.abort.video = null;
+        syncStudioDom();
+      }
+    }
+  }
+
+  function triggerStudioDownload(href, filename) {
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function studioDownload(kind) {
+    const r = state.studio.result[kind];
+    if (!r || !r.url) return;
+    const safeModel = String(r.model || kind).replace(/[^a-z0-9._-]+/gi, "-").slice(0, 40);
+    const ext = kind === "image" ? (/jpeg|jpg/i.test(r.mime || "") ? "jpg" : "png") : "mp4";
+    const filename = `damnay-${kind}-${safeModel || "result"}-${r.rid}.${ext}`;
+    if (/^(data|blob):/i.test(r.url)) {
+      triggerStudioDownload(r.url, filename);
+      return;
+    }
+    fetch(r.url, { credentials: "omit" })
+      .then((res) => {
+        if (!res.ok) throw new Error("bad status");
+        return res.blob();
+      })
+      .then((blob) => {
+        const u = URL.createObjectURL(blob);
+        triggerStudioDownload(u, filename);
+        setTimeout(() => URL.revokeObjectURL(u), 30000);
+      })
+      .catch(() => {
+        try {
+          window.open(r.url, "_blank", "noopener");
+        } catch (_) {}
+      });
+  }
+
+  function studioOptions(pairs) {
+    return pairs.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("");
+  }
+
+  function studioPromptPanelHtml(kind) {
+    const isImage = kind === "image";
+    const sizes = isImage
+      ? [
+          ["", t("studio.auto")],
+          ["1024x1024", "1024×1024"],
+          ["1536x1024", "1536×1024"],
+          ["1024x1536", "1024×1536"],
+          ["1792x1024", "1792×1024"],
+          ["1024x1792", "1024×1792"],
+        ]
+      : [
+          ["", t("studio.auto")],
+          ["1280x720", "1280×720 (16:9)"],
+          ["720x1280", "720×1280 (9:16)"],
+          ["1920x1080", "1920×1080"],
+          ["1080x1920", "1080×1920"],
+        ];
+    const durations = [
+      ["", t("studio.auto")],
+      ["5", t("studio.seconds", { n: 5 })],
+      ["10", t("studio.seconds", { n: 10 })],
+      ["15", t("studio.seconds", { n: 15 })],
+    ];
+    return (
+      `<section class="card studio-panel studio-panel--${kind}" aria-labelledby="studio-${kind}-title">` +
+        '<div class="studio-panel__head">' +
+          `<span class="studio-panel__icon">${icon(isImage ? "memes" : "video")}</span>` +
+          `<div><h2 id="studio-${kind}-title">${esc(t(isImage ? "studio.image.title" : "studio.video.title"))}</h2>` +
+          `<p class="field-hint">${esc(t(isImage ? "studio.image.hint" : "studio.video.hint"))}</p></div>` +
+        "</div>" +
+        `<form class="studio-form" id="studio-${kind}-form" novalidate>` +
+          `<div class="form-row"><label class="form-label" for="studio-${kind}-model">${esc(t("studio.model"))}</label>` +
+          `<select class="input" id="studio-${kind}-model" disabled><option value="">${esc(t("studio.modelPlaceholder"))}</option></select></div>` +
+          `<div class="form-row"><label class="form-label" for="studio-${kind}-prompt">${esc(t("studio.prompt"))}</label>` +
+          `<textarea class="input" id="studio-${kind}-prompt" rows="3" maxlength="2000" placeholder="${esc(t(isImage ? "studio.image.placeholder" : "studio.video.placeholder"))}"></textarea></div>` +
+          `<div class="form-row"><label class="form-label" for="studio-${kind}-size">${esc(t("studio.size"))}</label>` +
+          `<select class="input" id="studio-${kind}-size">${studioOptions(sizes)}</select></div>` +
+          (isImage
+            ? ""
+            : `<div class="form-row"><label class="form-label" for="studio-video-duration">${esc(t("studio.duration"))}</label>` +
+              `<select class="input" id="studio-video-duration">${studioOptions(durations)}</select></div>`) +
+          '<div class="form-actions">' +
+            `<button class="btn btn--primary" id="studio-${kind}-submit" type="submit">${esc(t(isImage ? "studio.image.submit" : "studio.video.submit"))}</button>` +
+            `<button class="btn btn--ghost" id="studio-${kind}-cancel" type="button" data-studio="cancel-${kind}" hidden>${esc(t("studio.cancel"))}</button>` +
+          "</div>" +
+          `<p class="form-error" id="studio-${kind}-error" role="alert" hidden></p>` +
+        "</form>" +
+        `<div class="studio-progress" id="studio-${kind}-progress" hidden>` +
+          '<div class="studio-progress__row">' +
+            `<span class="studio-progress__label"><span class="spinner" aria-hidden="true"></span><span id="studio-${kind}-progress-label">${esc(t(isImage ? "studio.image.working" : "studio.video.working"))}</span>` +
+            (isImage ? "" : '<span class="studio-progress__pct" id="studio-video-pct">0%</span>') +
+            "</span>" +
+            (isImage ? "" : '<progress class="upload-progress" id="studio-video-bar" max="100" value="0"></progress>') +
+          "</div>" +
+        "</div>" +
+        `<div class="studio-output" id="studio-${kind}-output" aria-live="polite"></div>` +
+      "</section>"
+    );
+  }
+
+  function renderAITools() {
+    return (
+      '<div class="view-studio">' +
+        `<a class="back-link" href="#/ai">${icon("arrow", "icon icon--sm back-link__arrow")}${esc(t("ai.backToChat"))}</a>` +
+        '<header class="page-head">' +
+          `<div><h1>${esc(t("studio.title"))}</h1><p class="page-lead">${esc(t("studio.lead"))}</p></div>` +
+        "</header>" +
+        `<div class="notice notice--sim">${icon("info")}<p>${esc(t("studio.notice"))}</p></div>` +
+        '<section class="card studio-connect" aria-labelledby="studio-connect-title">' +
+          '<div class="studio-connect__head">' +
+            `<h2 id="studio-connect-title">${esc(t("studio.connect.title"))}</h2>` +
+            `<p class="field-hint">${esc(t("studio.connect.hint"))}</p>` +
+          "</div>" +
+          '<form class="studio-connect__form" id="studio-connect-form" novalidate>' +
+            '<div class="form-row">' +
+              `<label class="form-label" for="studio-base-url">${esc(t("studio.baseUrl"))}</label>` +
+              '<input class="input" id="studio-base-url" name="studio-base-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://api.example.com/v1" aria-describedby="studio-base-hint">' +
+              `<p class="field-hint" id="studio-base-hint">${esc(t("studio.baseUrlHint"))}</p>` +
+            "</div>" +
+            '<div class="form-row">' +
+              `<label class="form-label" for="studio-key">${esc(t("studio.apiKey"))}</label>` +
+              '<input class="input" id="studio-key" name="studio-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-...">' +
+              `<p class="field-hint">${esc(t("studio.apiKeyHint"))}</p>` +
+            "</div>" +
+            `<label class="studio-save" for="studio-save"><input type="checkbox" id="studio-save"><span>${esc(t("studio.save"))}</span></label>` +
+            '<div class="form-actions">' +
+              `<button class="btn btn--primary" id="studio-connect-btn" type="submit">${esc(t("studio.connect.btn"))}</button>` +
+              `<button class="btn btn--ghost" type="button" data-studio="disconnect" hidden>${esc(t("studio.disconnect"))}</button>` +
+            "</div>" +
+            '<p class="form-error" id="studio-connect-error" role="alert" hidden></p>' +
+          "</form>" +
+          '<p class="studio-status" id="studio-status" role="status" data-state="disconnected"></p>' +
+        "</section>" +
+        '<section class="studio-models" id="studio-models" aria-labelledby="studio-models-title" hidden>' +
+          '<div class="studio-section__head">' +
+            `<h2 id="studio-models-title">${esc(t("studio.models.title"))}</h2>` +
+            `<p class="field-hint">${esc(t("studio.models.hint"))}</p>` +
+          "</div>" +
+          '<div class="studio-model-groups">' +
+            '<div class="studio-model-group studio-model-group--image">' +
+              `<div class="studio-model-group__head">${icon("memes", "icon icon--sm")}<h3>${esc(t("studio.models.image"))}</h3><span class="studio-count" id="studio-image-count">0</span></div>` +
+              '<div class="studio-model-list" id="studio-image-list"></div>' +
+            "</div>" +
+            '<div class="studio-model-group studio-model-group--video">' +
+              `<div class="studio-model-group__head">${icon("video", "icon icon--sm")}<h3>${esc(t("studio.models.video"))}</h3><span class="studio-count" id="studio-video-count">0</span></div>` +
+              '<div class="studio-model-list" id="studio-video-list"></div>' +
+            "</div>" +
+          "</div>" +
+          '<details class="studio-other" id="studio-other" hidden>' +
+            '<summary id="studio-other-summary"></summary>' +
+            `<p class="field-hint studio-other__hint">${esc(t("studio.models.otherHint"))}</p>` +
+            '<div class="studio-other__list" id="studio-other-list"></div>' +
+          "</details>" +
+        "</section>" +
+        '<div class="studio-grid">' +
+          studioPromptPanelHtml("image") +
+          studioPromptPanelHtml("video") +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function bindStudio(signal) {
+    const view = $("#view");
+    if (!view || !$(".view-studio", view)) return;
+    const s = state.studio;
+    if (!s.loaded) loadSavedStudio();
+
+    state.routeCleanup.push(abortStudioWork);
+
+    const connectForm = $("#studio-connect-form", view);
+    if (connectForm) {
+      connectForm.addEventListener(
+        "submit",
+        (e) => {
+          e.preventDefault();
+          const baseInput = $("#studio-base-url", view);
+          const keyInput = $("#studio-key", view);
+          const saveInput = $("#studio-save", view);
+          const rawBase = baseInput ? baseInput.value : "";
+          const rawKey = keyInput ? keyInput.value : "";
+          const base = normalizeBaseUrl(rawBase);
+          const key = rawKey.trim();
+          s.saved = Boolean(saveInput && saveInput.checked);
+          s.formError = "";
+          s.baseUrl = base || rawBase.trim();
+          s.key = key;
+          if (!base) {
+            s.formError = rawBase.trim() ? t("studio.error.badBase") : t("studio.error.needBase");
+            syncStudioDom();
+            if (baseInput) baseInput.focus({ preventScroll: true });
+            return;
+          }
+          if (!key) {
+            s.formError = t("studio.error.needKey");
+            syncStudioDom();
+            if (keyInput) keyInput.focus({ preventScroll: true });
+            return;
+          }
+          s.baseUrl = base;
+          s.autoConnect = false;
+          if (baseInput) baseInput.value = base;
+          if (keyInput) keyInput.value = key;
+          if (!s.saved) removeKey(API_STORE_KEY);
+          loadStudioModels();
+        },
+        { signal }
+      );
+    }
+
+    view.addEventListener(
+      "input",
+      (e) => {
+        const el = e.target;
+        if (el.id === "studio-base-url") {
+          s.baseUrl = el.value;
+          if (s.formError) {
+            s.formError = "";
+            syncStudioDom();
+          }
+        } else if (el.id === "studio-key") {
+          s.key = el.value;
+          if (s.formError) {
+            s.formError = "";
+            syncStudioDom();
+          }
+        } else if (el.id === "studio-image-prompt") {
+          s.draft.image.prompt = el.value;
+          if (s.genError.image) {
+            s.genError.image = "";
+            syncStudioDom();
+          }
+        } else if (el.id === "studio-video-prompt") {
+          s.draft.video.prompt = el.value;
+          if (s.genError.video) {
+            s.genError.video = "";
+            syncStudioDom();
+          }
+        }
+      },
+      { signal }
+    );
+
+    view.addEventListener(
+      "change",
+      (e) => {
+        const el = e.target;
+        if (el.id === "studio-save") {
+          s.saved = el.checked;
+          if (s.status === "connected" || !s.saved) persistStudio();
+          syncStudioDom();
+        } else if (el.id === "studio-image-model") {
+          s.draft.image.model = el.value;
+          syncStudioDom();
+        } else if (el.id === "studio-video-model") {
+          s.draft.video.model = el.value;
+          syncStudioDom();
+        } else if (el.id === "studio-image-size") {
+          s.draft.image.size = el.value;
+        } else if (el.id === "studio-video-size") {
+          s.draft.video.size = el.value;
+        } else if (el.id === "studio-video-duration") {
+          s.draft.video.duration = el.value;
+        }
+      },
+      { signal }
+    );
+
+    view.addEventListener(
+      "submit",
+      (e) => {
+        if (e.target.id === "studio-image-form") {
+          e.preventDefault();
+          generateStudioImage();
+        } else if (e.target.id === "studio-video-form") {
+          e.preventDefault();
+          generateStudioVideo();
+        }
+      },
+      { signal }
+    );
+
+    view.addEventListener(
+      "click",
+      (e) => {
+        const act = e.target.closest("[data-studio]");
+        if (!act) return;
+        const action = act.dataset.studio;
+        if (action === "disconnect") {
+          disconnectStudio();
+        } else if (action === "pick-model") {
+          const kind = act.dataset.kind === "video" ? "video" : "image";
+          s.draft[kind].model = act.dataset.model || "";
+          syncStudioDom();
+        } else if (action === "copy-model") {
+          const value = act.dataset.model || "";
+          copyText(value).then((ok) => showToast(t(ok ? "studio.modelCopied" : "ai.copyFail")));
+        } else if (action === "cancel-image") {
+          cancelGeneration("image");
+        } else if (action === "cancel-video") {
+          cancelGeneration("video");
+        } else if (action === "download-image") {
+          studioDownload("image");
+        } else if (action === "download-video") {
+          studioDownload("video");
+        }
+      },
+      { signal }
+    );
+
+    syncStudioDom();
+    if (s.autoConnect && s.baseUrl && s.key) {
+      s.autoConnect = false;
+      loadStudioModels();
+    }
   }
 
   /* ----- Community ------------------------------------------------------- */
@@ -2620,7 +3987,10 @@
           `<label class="select-field"><span class="sr-only">${t("projects.filterStatus")}</span><select id="projects-status" aria-label="${t("projects.filterStatus")}"><option value="all">${t("projects.statusAll")}</option><option value="development">${t("status.development")}</option><option value="live">${t("status.live")}</option><option value="concept">${t("status.concept")}</option></select></label>` +
           `<div class="chip-row" id="projects-chips" role="group" aria-label="${t("community.fieldCategory")}"></div>` +
         "</div>" +
-        `<p class="result-line" id="projects-count" role="status"></p>` +
+        '<div class="project-list__head">' +
+          `<h2 class="section-title">${t("projects.listTitle")}</h2>` +
+          `<p class="result-line" id="projects-count" role="status"></p>` +
+        "</div>" +
         '<div id="projects-list" class="project-list"></div>' +
       "</div>"
     );
@@ -2911,7 +4281,6 @@
     return (
       '<div class="view-about">' +
         '<header class="page-head"><div>' +
-          `<p class="stage-pill">${icon("ai", "icon icon--sm")}<span>${esc(loc(brand.stage))}</span></p>` +
           `<h1>${t("about.title")}</h1><p class="page-lead">${t("about.lead")}</p>` +
         "</div></header>" +
         '<div class="about-grid">' +
@@ -3078,6 +4447,7 @@
       case "game": bindGameDetail(sig, resolved.param); break;
       case "upload": bindUpload(sig); break;
       case "ai": bindAI(sig); break;
+      case "ai-tools": bindStudio(sig); break;
       case "community": bindCommunityFeed(sig); break;
       case "community-saved": bindCommunitySaved(sig); break;
       case "community-new": bindCommunityNew(sig); break;

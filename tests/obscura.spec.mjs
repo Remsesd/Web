@@ -1,3 +1,4 @@
+import http from 'node:http';
 import { expect, test } from '../obscura-test.mjs';
 
 test.setTimeout(45_000);
@@ -397,9 +398,299 @@ test('AI mock chat: suggestions, typing, rules, copy, history, tools, persistenc
   await expect(page.locator('.msg--user')).toHaveCount(3);
 
   await page.goto('/dashboard.html#/ai/tools');
-  await expect(page.locator('#view h1')).toHaveText('Công cụ AI');
-  await expect(page.locator('.empty-state')).toContainText('Chưa có công cụ nào');
+  await expect(page.locator('#view h1')).toHaveText('Xưởng ảnh & video');
+  await expect(page.locator('.notice--sim')).toContainText('API bên thứ ba');
+  await expect(page.locator('.studio-connect')).toBeVisible();
+  await expect(page.locator('#studio-status')).toContainText('Chưa kết nối');
+  await expect(page.locator('#studio-models')).toBeHidden();
+  await expect(page.locator('#studio-image-submit')).toBeDisabled();
+  await expect(page.locator('#studio-video-submit')).toBeDisabled();
   expect(errors).toEqual([]);
+});
+
+// Local mock of an OpenAI-compatible image/video API for the BYOK studio tests.
+function startStudioMock() {
+  const hits = [];
+  let pollCount = 0;
+  const cors = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  };
+  const server = http.createServer((req, res) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      const bodyText = Buffer.concat(chunks).toString('utf8');
+      hits.push({ method: req.method, url: req.url, auth: req.headers.authorization || '', body: bodyText });
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, cors);
+        res.end();
+        return;
+      }
+      const send = (status, payload, type = 'application/json') => {
+        res.writeHead(status, Object.assign({ 'Content-Type': type }, cors));
+        res.end(type === 'application/json' ? JSON.stringify(payload) : payload);
+      };
+      const isArrayBase = req.url.startsWith('/array');
+      const path = req.url.replace(/^\/array/, '').replace(/^\/v1/, '');
+      const expectedKey = isArrayBase ? 'array-key-9' : 'test-key-123';
+      if (req.headers.authorization !== 'Bearer ' + expectedKey) {
+        return send(401, { error: { message: 'Invalid API key' } });
+      }
+      if (req.method === 'GET' && path === '/models') {
+        if (isArrayBase) return send(200, ['flux-dev', 'sora-2', 'text-embedding-3-large']);
+        return send(200, {
+          data: [
+            { id: 'gpt-4o' },
+            { id: 'dall-e-3' },
+            { id: 'gpt-image-1' },
+            { id: 'flux-pro' },
+            { id: 'sora-2' },
+            { id: 'veo-3.0-generate' },
+            { id: 'kling-v2' },
+            { id: 'seedance-1-pro' },
+            { id: 'MiniMax-Hailuo-02' },
+            { id: 'tts-1' },
+          ],
+        });
+      }
+      if (req.method === 'POST' && path === '/images/generations') {
+        return send(200, { data: [{ b64_json: PNG_1PX }] });
+      }
+      if (isArrayBase && req.method === 'POST' && path === '/videos') {
+        return send(200, { id: 'slow-task', status: 'queued' });
+      }
+      if (isArrayBase && req.method === 'GET' && path === '/videos/slow-task') {
+        return send(200, { id: 'slow-task', status: 'processing' });
+      }
+      if (!isArrayBase && req.method === 'POST' && path === '/videos') {
+        return send(404, { error: { message: 'Not found' } });
+      }
+      if (!isArrayBase && req.method === 'POST' && path === '/video/generations') {
+        return send(200, { task_id: 'vid-123', status: 'queued' });
+      }
+      if (!isArrayBase && req.method === 'GET' && path === '/video/generations/vid-123') {
+        pollCount++;
+        if (pollCount === 1) return send(200, { task_id: 'vid-123', status: 'processing', progress: 40 });
+        return send(200, { task_id: 'vid-123', status: 'completed', progress: 100 });
+      }
+      if (!isArrayBase && req.method === 'GET' && path === '/video/generations/vid-123/content') {
+        return send(200, Buffer.from('fake-mp4-bytes-for-blob-url'), 'video/mp4');
+      }
+      return send(404, { error: { message: 'No route ' + req.method + ' ' + path } });
+    });
+  });
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      resolve({
+        port,
+        hits,
+        close: () =>
+          new Promise((r) => {
+            server.close(() => r());
+            if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+          }),
+      });
+    });
+  });
+}
+
+test('AI studio: connect, split models, generate image/video, save & disconnect', async ({ page }) => {
+  const mock = await startStudioMock();
+  try {
+    const errors = watchErrors(page);
+    await page.goto('/dashboard.html#/ai/tools');
+    await expect(page.locator('#view h1')).toHaveText('Xưởng ảnh & video');
+    await expect(page.locator('#studio-models')).toBeHidden();
+    await expect(page.locator('#studio-image-submit')).toBeDisabled();
+    await expect(page.locator('#studio-video-submit')).toBeDisabled();
+
+    // Client-side validation for Base URL and key.
+    await page.locator('#studio-base-url').fill('ftp://example.com');
+    await page.locator('#studio-key').fill('abc');
+    await page.locator('#studio-connect-btn').click();
+    await expect(page.locator('#studio-connect-error')).toBeVisible();
+    await expect(page.locator('#studio-connect-error')).toContainText('Base URL không hợp lệ');
+    await page.locator('#studio-base-url').fill(`http://127.0.0.1:${mock.port}/v1`);
+    await page.locator('#studio-key').fill('');
+    await page.locator('#studio-connect-btn').click();
+    await expect(page.locator('#studio-connect-error')).toContainText('Nhập API key');
+
+    // Wrong key: friendly 401 error, nothing saved, no models shown.
+    await page.locator('#studio-key').fill('wrong-key');
+    await page.locator('#studio-connect-btn').click();
+    await expect(page.locator('#studio-status')).toHaveAttribute('data-state', 'error', { timeout: 10000 });
+    await expect(page.locator('#studio-connect-error')).toContainText('401');
+    await expect(page.locator('#studio-connect-error')).toContainText('Invalid API key');
+    await expect(page.locator('#studio-models')).toBeHidden();
+    await expect(page.locator('#studio-connect-btn')).toBeEnabled();
+    expect(await page.evaluate(() => localStorage.getItem('damnay:ai-api:v1'))).toBeNull();
+
+    // Valid key with "remember" checked.
+    await page.locator('#studio-key').fill('test-key-123');
+    await page.locator('#studio-save').check();
+    await page.locator('#studio-connect-btn').click();
+    await expect(page.locator('#studio-status')).toHaveAttribute('data-state', 'connected', { timeout: 10000 });
+    await expect(page.locator('#studio-status')).toContainText('10 model');
+    await expect(page.locator('#studio-models')).toBeVisible();
+    await expect(page.locator('#studio-image-list .studio-model')).toHaveCount(3);
+    await expect(page.locator('#studio-image-list .studio-model__id')).toHaveText(['dall-e-3', 'gpt-image-1', 'flux-pro']);
+    await expect(page.locator('#studio-video-list .studio-model')).toHaveCount(5);
+    await expect(page.locator('#studio-video-list .studio-model__id')).toHaveText([
+      'sora-2', 'veo-3.0-generate', 'kling-v2', 'seedance-1-pro', 'MiniMax-Hailuo-02',
+    ]);
+    await expect(page.locator('#studio-other-summary')).toHaveText('Model khác (2)');
+    await expect(page.locator('#studio-other-list .studio-other__chip')).toHaveText(['gpt-4o', 'tts-1']);
+    await expect(page.locator('#studio-image-model')).toHaveValue('dall-e-3');
+    await expect(page.locator('#studio-video-model')).toHaveValue('sora-2');
+    await expect(page.locator('#studio-image-submit')).toBeEnabled();
+    await expect(page.locator('#studio-video-submit')).toBeEnabled();
+
+    // Saved only in localStorage, masked input, never printed as page text.
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai-api:v1')));
+    expect(saved).toEqual({ baseUrl: `http://127.0.0.1:${mock.port}/v1`, key: 'test-key-123' });
+    await expect(page.locator('#studio-key')).toHaveAttribute('type', 'password');
+    expect(await page.locator('body').innerText()).not.toContain('test-key-123');
+
+    // Model picker buttons update the select controls.
+    await page.locator('#studio-image-list .studio-model[data-model="flux-pro"]').click();
+    await expect(page.locator('#studio-image-model')).toHaveValue('flux-pro');
+    await expect(page.locator('#studio-image-list .studio-model[data-model="flux-pro"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#studio-image-list .studio-model[data-model="dall-e-3"]')).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('#studio-video-list .studio-model[data-model="kling-v2"]').click();
+    await expect(page.locator('#studio-video-model')).toHaveValue('kling-v2');
+
+    // Image: prompt validation, then b64_json result.
+    await page.locator('#studio-image-submit').click();
+    await expect(page.locator('#studio-image-error')).toContainText('Nhập prompt');
+    await page.locator('#studio-image-prompt').fill('Một con mèo du hành vũ trụ');
+    await page.locator('#studio-image-size').selectOption('1024x1024');
+    await page.locator('#studio-image-submit').click();
+    await expect(page.locator('#studio-image-output .studio-result__card')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#studio-image-output img')).toBeVisible();
+    const imgSrc = await page.locator('#studio-image-output img').getAttribute('src');
+    expect(imgSrc.startsWith('data:image/png;base64,')).toBe(true);
+    await expect(page.locator('#studio-image-output .studio-result__badge')).toContainText('Ảnh đã tạo');
+    await expect(page.locator('#studio-image-output .studio-result__model')).toHaveText('flux-pro');
+    await expect(page.locator('#studio-image-output .studio-result__prompt')).toHaveText('Một con mèo du hành vũ trụ');
+    await expect(page.locator('#studio-image-output [data-studio="download-image"]')).toBeVisible();
+    const imageHit = mock.hits.find((h) => h.method === 'POST' && h.url === '/v1/images/generations');
+    expect(imageHit.auth).toBe('Bearer test-key-123');
+    expect(JSON.parse(imageHit.body)).toEqual({
+      model: 'flux-pro',
+      prompt: 'Một con mèo du hành vũ trụ',
+      n: 1,
+      size: '1024x1024',
+    });
+
+    // Video: /videos 404 falls back to /video/generations, polls, fetches /content with auth.
+    await page.locator('#studio-video-prompt').fill('Sóng biển lúc bình minh');
+    await page.locator('#studio-video-size').selectOption('1280x720');
+    await page.locator('#studio-video-duration').selectOption('5');
+    await page.locator('#studio-video-submit').click();
+    await expect(page.locator('#studio-video-progress')).toBeVisible();
+    await expect(page.locator('#studio-video-submit')).toBeDisabled();
+    await expect(page.locator('#studio-video-cancel')).toBeVisible();
+    await expect(page.locator('#studio-video-output .studio-result__card')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('#studio-video-progress')).toBeHidden();
+    await expect(page.locator('#studio-video-cancel')).toBeHidden();
+    await expect(page.locator('#studio-video-submit')).toBeEnabled();
+    const videoSrc = await page.locator('#studio-video-output video').getAttribute('src');
+    expect(videoSrc.startsWith('blob:')).toBe(true);
+    await expect(page.locator('#studio-video-output .studio-result__badge')).toContainText('Video đã tạo');
+    await expect(page.locator('#studio-video-output .studio-result__model')).toHaveText('kling-v2');
+    await expect(page.locator('#studio-video-output [data-studio="download-video"]')).toBeVisible();
+    const videoHit = mock.hits.find((h) => h.method === 'POST' && h.url === '/v1/video/generations');
+    expect(videoHit.auth).toBe('Bearer test-key-123');
+    expect(JSON.parse(videoHit.body)).toEqual({
+      model: 'kling-v2',
+      prompt: 'Sóng biển lúc bình minh',
+      size: '1280x720',
+      seconds: 5,
+    });
+    expect(mock.hits.some((h) => h.method === 'POST' && h.url === '/v1/videos')).toBe(true);
+    const pollHits = mock.hits.filter((h) => h.method === 'GET' && h.url === '/v1/video/generations/vid-123');
+    expect(pollHits.length).toBeGreaterThanOrEqual(2);
+    expect(pollHits.every((h) => h.auth === 'Bearer test-key-123')).toBe(true);
+    const contentHit = mock.hits.find((h) => h.method === 'GET' && h.url === '/v1/video/generations/vid-123/content');
+    expect(contentHit.auth).toBe('Bearer test-key-123');
+
+    // Reload: auto-connects with the saved key and restores the model groups.
+    await page.reload();
+    await expect(page.locator('#studio-status')).toHaveAttribute('data-state', 'connected', { timeout: 10000 });
+    await expect(page.locator('#studio-image-list .studio-model')).toHaveCount(3);
+    await expect(page.locator('#studio-key')).toHaveValue('test-key-123');
+
+    // Disconnect clears the stored key, models and generated outputs.
+    await page.locator('[data-studio="disconnect"]').click();
+    await expect(page.locator('#toast')).toContainText('Đã ngắt kết nối');
+    await expect(page.locator('#studio-status')).toHaveAttribute('data-state', 'disconnected');
+    await expect(page.locator('#studio-models')).toBeHidden();
+    await expect(page.locator('#studio-image-submit')).toBeDisabled();
+    await expect(page.locator('#studio-image-output .studio-result__card')).toHaveCount(0);
+    await expect(page.locator('#studio-key')).toHaveValue('');
+    expect(await page.evaluate(() => localStorage.getItem('damnay:ai-api:v1'))).toBeNull();
+    expect(errors).toEqual([]);
+  } finally {
+    await mock.close();
+  }
+});
+
+test('AI studio: root-array models, reset keeps key, cancel stops video polling', async ({ page }) => {
+  const mock = await startStudioMock();
+  try {
+    const errors = watchErrors(page);
+    await page.goto('/dashboard.html#/ai/tools');
+    await page.locator('#studio-base-url').fill(`http://127.0.0.1:${mock.port}/array`);
+    await page.locator('#studio-key').fill('array-key-9');
+    await page.locator('#studio-save').check();
+    await page.locator('#studio-connect-btn').click();
+    await expect(page.locator('#studio-status')).toHaveAttribute('data-state', 'connected', { timeout: 10000 });
+    await expect(page.locator('#studio-image-list .studio-model__id')).toHaveText(['flux-dev']);
+    await expect(page.locator('#studio-video-list .studio-model__id')).toHaveText(['sora-2']);
+    await expect(page.locator('#studio-other-summary')).toHaveText('Model khác (1)');
+    await expect(page.locator('#studio-other-list .studio-other__chip')).toHaveText(['text-embedding-3-large']);
+    await expect(page.locator('#studio-image-model')).toHaveValue('flux-dev');
+    await expect(page.locator('#studio-video-model')).toHaveValue('sora-2');
+
+    // Reset demo data from the profile popover keeps the saved API connection.
+    await jsClick(page.locator('#profile-trigger'));
+    await expect(page.locator('#profile-pop')).toBeVisible();
+    await jsClick(page.locator('#profile-pop [data-reset="ask"]'));
+    await jsClick(page.locator('#profile-pop [data-reset="confirm"]'));
+    await expect(page.locator('#toast')).toHaveText('Đã đặt lại dữ liệu mẫu.');
+    const stillThere = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai-api:v1')));
+    expect(stillThere).toEqual({ baseUrl: `http://127.0.0.1:${mock.port}/array`, key: 'array-key-9' });
+    await expect(page.locator('#studio-status')).toHaveAttribute('data-state', 'connected');
+    await expect(page.locator('#studio-image-list .studio-model')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#profile-pop')).toBeHidden();
+
+    // Reload reconnects automatically using the saved connection.
+    await page.reload();
+    await expect(page.locator('#studio-status')).toHaveAttribute('data-state', 'connected', { timeout: 10000 });
+    await expect(page.locator('#studio-video-model')).toHaveValue('sora-2');
+
+    // Start a video task that never finishes, then cancel while polling.
+    await page.locator('#studio-video-prompt').fill('Một cảnh biển chậm');
+    await page.locator('#studio-video-submit').click();
+    await expect(page.locator('#studio-video-progress')).toBeVisible();
+    await expect.poll(() => mock.hits.some((h) => h.method === 'POST' && h.url === '/array/videos')).toBe(true);
+    await page.locator('#studio-video-cancel').click();
+    await expect(page.locator('#toast')).toContainText('Đã huỷ yêu cầu');
+    await expect(page.locator('#studio-video-progress')).toBeHidden();
+    await expect(page.locator('#studio-video-cancel')).toBeHidden();
+    await expect(page.locator('#studio-video-submit')).toBeEnabled();
+    await expect(page.locator('#studio-video-error')).toBeHidden();
+    await page.waitForTimeout(1600);
+    await expect(page.locator('#studio-video-output .studio-result__card')).toHaveCount(0);
+    await expect(page.locator('#studio-video-submit')).toBeEnabled();
+    expect(errors).toEqual([]);
+  } finally {
+    await mock.close();
+  }
 });
 
 test('community: feed search/filter, like, bookmark, saved list, persisted', async ({ page }) => {
@@ -901,16 +1192,29 @@ test('landing: public home hero, split groups, menus, language and Dashboard ent
   await expect(page.locator('.lp-header .lp-nav__discord')).toHaveAttribute('href', 'https://discord.gg/Zbd288JtP7');
   await expect(page.locator('.lp-facts')).toContainText('NinhChimTo');
 
+  // Projects and Community sit in the header nav beside the Info dropdown.
+  await expect(page.locator('.lp-nav > .lp-nav__link[href="#projects"]')).toHaveText('Dự án');
+  await expect(page.locator('.lp-nav > .lp-nav__link[href="#community"]')).toHaveText('Cộng đồng');
+  await expect(page.locator('#info-menu a')).toHaveCount(2);
+  await expect(page.locator('#info-menu a[href="#about"]')).toContainText('Về Đám Này');
+  await expect(page.locator('#info-menu a[href="#contact"]')).toContainText('Liên hệ');
+  await jsClick(page.locator('.lp-nav > .lp-nav__link[href="#projects"]'));
+  expect(page.url()).toContain('#projects');
+  await expect(page.locator('#projects')).toBeFocused();
+  await jsClick(page.locator('.lp-nav > .lp-nav__link[href="#community"]'));
+  expect(page.url()).toContain('#community');
+  await expect(page.locator('#community')).toBeFocused();
+
   // Info dropdown toggles, scrolls to anchor, closes on Escape and restores focus.
   const infoBtn = page.locator('.lp-menu-btn[aria-controls="info-menu"]');
   await jsClick(infoBtn);
   await expect(page.locator('#info-menu')).toBeVisible();
   await expect(infoBtn).toHaveAttribute('aria-expanded', 'true');
-  await jsClick(page.locator('#info-menu a[href="#projects"]'));
+  await jsClick(page.locator('#info-menu a[href="#about"]'));
   await expect(page.locator('#info-menu')).toBeHidden();
   await expect(infoBtn).toHaveAttribute('aria-expanded', 'false');
-  expect(page.url()).toContain('#projects');
-  await expect(page.locator('#projects')).toBeFocused();
+  expect(page.url()).toContain('#about');
+  await expect(page.locator('#about')).toBeFocused();
   await jsClick(infoBtn);
   await expect(page.locator('#info-menu')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -1121,8 +1425,11 @@ test('theme: ocean palette, no lime leftovers, static-only pages', async ({ page
   expect(css).toContain('--line: #1f2a3a');
 
   const headers = await page.evaluate(async () => (await fetch('_headers')).text());
-  expect(headers).toContain("img-src 'self' data: blob:");
-  expect(headers).toContain("media-src 'self' blob:");
+  expect(headers).toContain("connect-src 'self' https:");
+  expect(headers).toContain("img-src 'self' data: blob: https:");
+  expect(headers).toContain("media-src 'self' blob: https:");
+  expect(headers).toContain("script-src 'self'");
+  expect(headers).toContain("base-uri 'self'");
 
   for (const path of ['/', '/dashboard.html']) {
     await page.goto(path);
@@ -1138,30 +1445,126 @@ test('theme: ocean palette, no lime leftovers, static-only pages', async ({ page
 });
 
 test('mobile landing: no horizontal overflow and menus fit', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  const widths = [320, 360, 375, 390];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.removeItem('damnay-language'));
+    await page.reload();
+    await expect(page.locator('h1')).toContainText('Chào bạn, đây là');
+    await expect(page.locator('.lp-card')).toHaveCount(8);
+    await expect(page.locator('.lp-brand__mark')).toBeVisible();
+
+    for (const lang of ['vi', 'en']) {
+      if (lang === 'en') {
+        await jsClick(page.locator('.lp-menu-btn[aria-controls="lang-menu"]'));
+        await jsClick(page.locator('[data-set-lang="en"]'));
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      }
+      let overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `document overflow at ${width}px ${lang}`).toBeLessThanOrEqual(1);
+
+      // Core header controls stay visible and inside the viewport.
+      const boxes = await page.evaluate(() => {
+        const sels = [
+          '.lp-brand',
+          '.lp-nav__link[href="#projects"]',
+          '.lp-nav__link[href="#community"]',
+          '.lp-menu-btn[aria-controls="info-menu"]',
+          '.lp-menu-btn[aria-controls="lang-menu"]',
+          '.lp-header a[href="dashboard.html"]',
+        ];
+        const vw = window.innerWidth;
+        return sels.map((sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return { sel, missing: true };
+          const r = el.getBoundingClientRect();
+          return { sel, left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height, vw, visible: r.width > 0 && r.height > 0 };
+        });
+      });
+      for (const b of boxes) {
+        expect(b.missing, `${b.sel} missing at ${width}px ${lang}`).toBeFalsy();
+        expect(b.visible, `${b.sel} hidden at ${width}px ${lang}`).toBe(true);
+        expect(b.left, `${b.sel} left edge at ${width}px ${lang}`).toBeGreaterThanOrEqual(-0.5);
+        expect(b.right, `${b.sel} right edge at ${width}px ${lang}`).toBeLessThanOrEqual(width + 0.5);
+      }
+
+      if (lang === 'vi') {
+        await jsClick(page.locator('.lp-menu-btn[aria-controls="info-menu"]'));
+        const menu = page.locator('#info-menu');
+        await expect(menu).toBeVisible();
+        const box = await menu.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+        await page.keyboard.press('Escape');
+        await expect(menu).toBeHidden();
+      }
+
+      await jsClick(page.locator('.lp-menu-btn[aria-controls="lang-menu"]'));
+      const langMenu = page.locator('#lang-menu');
+      await expect(langMenu).toBeVisible();
+      const langBox = await langMenu.boundingBox();
+      expect(langBox.x).toBeGreaterThanOrEqual(0);
+      expect(langBox.x + langBox.width).toBeLessThanOrEqual(width + 1);
+      await page.keyboard.press('Escape');
+      await expect(langMenu).toBeHidden();
+
+      overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `overflow after menus at ${width}px ${lang}`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('particles: fixed background canvas, pointer trail, reduced motion, no click blocking', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  await expect(page.locator('h1')).toContainText('Chào bạn, đây là');
-  await expect(page.locator('.lp-card')).toHaveCount(8);
+  const canvas = page.locator('#bg-particles');
+  await expect(canvas).toHaveCount(1);
+  await expect(canvas).toHaveAttribute('aria-hidden', 'true');
+  const style = await canvas.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { position: s.position, pointerEvents: s.pointerEvents, zIndex: s.zIndex };
+  });
+  expect(style.position).toBe('fixed');
+  expect(style.pointerEvents).toBe('none');
+  expect(style.zIndex).toBe('-1');
 
-  let overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
+  const media = await page.evaluate(() => ({
+    reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    coarse: window.matchMedia('(hover: none), (pointer: coarse)').matches,
+    enabled: window.DN.particles.enabled(),
+  }));
+  expect(media.reduce).toBe(false);
+  expect(media.enabled).toBe(!media.coarse);
 
-  await jsClick(page.locator('.lp-menu-btn[aria-controls="info-menu"]'));
-  const menu = page.locator('#info-menu');
-  await expect(menu).toBeVisible();
-  const box = await menu.boundingBox();
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(391);
-  await page.keyboard.press('Escape');
-  await expect(menu).toBeHidden();
+  if (media.enabled) {
+    // Move the pointer across the background; particles spawn along the trail.
+    await page.mouse.move(140, 320);
+    await page.mouse.move(260, 360, { steps: 6 });
+    await page.mouse.move(380, 420, { steps: 8 });
+    await expect.poll(() => page.evaluate(() => window.DN.particles.count())).toBeGreaterThan(0);
 
-  await jsClick(page.locator('.lp-menu-btn[aria-controls="lang-menu"]'));
-  const langMenu = page.locator('#lang-menu');
-  await expect(langMenu).toBeVisible();
-  const langBox = await langMenu.boundingBox();
-  expect(langBox.x).toBeGreaterThanOrEqual(0);
-  expect(langBox.x + langBox.width).toBeLessThanOrEqual(391);
+    // The canvas never sits on top of content for hit testing.
+    const hit = await page.evaluate(() => {
+      const card = document.querySelector('.lp-card');
+      const r = card.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 40));
+      return el ? el.closest('.lp-card') !== null : false;
+    });
+    expect(hit).toBe(true);
 
-  overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
+    // Particles fade out on their own (rAF stops once empty).
+    await expect.poll(() => page.evaluate(() => window.DN.particles.count()), { timeout: 8000 }).toBe(0);
+  }
+
+  // Dashboard shares the same layer.
+  await page.goto('/dashboard.html');
+  await expect(page.locator('#bg-particles')).toHaveCount(1);
+  const dashStyle = await page.locator('#bg-particles').evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { position: s.position, pointerEvents: s.pointerEvents, zIndex: s.zIndex };
+  });
+  expect(dashStyle).toEqual({ position: 'fixed', pointerEvents: 'none', zIndex: '-1' });
+  expect(errors).toEqual([]);
 });

@@ -451,8 +451,8 @@ window.DN = window.DN || {};
       "There is one playable sample game, Signal Pairs — a 4×4 memory game running entirely in the browser. The Games area also has a simulated upload page, but no file is published or executed."
     ),
     ai: L(
-      "Giao diện này là bản mô phỏng: tin nhắn của bạn được so khớp với một bộ quy tắc từ khoá cố định và câu trả lời được dựng sẵn bằng hai ngôn ngữ. Không có API, không có mô hình AI thật, và lịch sử chỉ lưu trong localStorage trên thiết bị này.",
-      "This interface is a simulation: your message is matched against a fixed set of keyword rules and replies are predefined in both languages. There is no API, no real AI model, and history is stored only in localStorage on this device."
+      "Phần trò chuyện là bản mô phỏng: tin nhắn của bạn được so khớp với bộ quy tắc từ khoá cố định, không gọi API và lịch sử chỉ lưu trong localStorage trên thiết bị này. Riêng Xưởng ảnh & video thì gọi API thật bằng API key do bạn nhập; key chỉ được gửi tới API đó.",
+      "The chat is a simulation: your message is matched against fixed keyword rules, no API is called and history stays in localStorage on this device. The Image & video studio, however, calls a real API with the API key you enter; the key is sent only to that API."
     ),
     projects: L(
       "Hai dự án được ghi nhận là CoreVault (đang phát triển, chưa có bản phát hành công khai) và chính website Đám Này (đang hoạt động). Nền tảng Đám Này mới là định hướng ở mức ý tưởng.",
