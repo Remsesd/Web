@@ -1188,8 +1188,8 @@ test('landing: public home hero, split groups, menus, language and Dashboard ent
   ]);
   await expect(page.locator('.lp-group__note')).toContainText('chỉ lưu trên thiết bị này');
   await expect(page.locator('.topbar__dashboard')).toBeVisible();
-  await expect(page.locator('.topbar__nav-discord')).toHaveAttribute('rel', /noopener/);
-  await expect(page.locator('.topbar__nav-discord')).toHaveAttribute('href', 'https://discord.gg/Zbd288JtP7');
+  await expect(page.locator('.topbar__actions a[href="https://discord.gg/Zbd288JtP7"]')).toHaveAttribute('rel', /noopener/);
+  await expect(page.locator('a[href="https://discord.gg/Zbd288JtP7"]').first()).toHaveAttribute('href', 'https://discord.gg/Zbd288JtP7');
   await expect(page.locator('.lp-facts')).toContainText('NinhChimTo');
 
   // Tech accents: terminal boot line above the title, ASCII signature in the
