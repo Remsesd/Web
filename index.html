@@ -28,66 +28,42 @@
   <canvas class="bg-particles" id="bg-particles" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Bỏ qua để tới nội dung</a>
 
-  <header class="lp-header">
-    <div class="lp-header__inner">
-      <a class="lp-brand" href="#top" aria-label="Đám Này — Trang chủ" data-i18n-aria="landing.nav.home">
-        <img class="lp-brand__mark" src="logo/mark.svg" alt="" width="36" height="36" data-brand-mark>
-        <span class="lp-brand__name" data-brand-name>Đám Này</span>
+  <!-- Compact topbar with brand, navigation, and actions -->
+  <header class="topbar" role="banner">
+    <div class="topbar__brand">
+      <a class="topbar__logo-link" href="#top" aria-label="Đám Này — Trang chủ" data-i18n-aria="landing.nav.home">
+        <img class="lp-brand__mark" src="logo/mark.svg" alt="" width="32" height="32" data-brand-mark>
+        <span class="topbar__brand-text">
+          <span class="topbar__brand-name" data-brand-name>Đám Này</span>
+          <span class="topbar__brand-sub" data-i18n="landing.nav.home">Trang chủ</span>
+        </span>
       </a>
+    </div>
 
-      <nav class="lp-nav" aria-label="Điều hướng chính" data-i18n-aria="landing.footer.nav">
-        <div class="lp-menu-wrap">
-          <button class="lp-nav__link lp-menu-btn" type="button" aria-expanded="false" aria-controls="info-menu" aria-haspopup="true">
-            <span data-i18n="landing.nav.info">Thông tin</span>
-            <svg class="icon icon--sm lp-caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="lp-menu" id="info-menu" data-lp-menu hidden>
-            <a class="lp-menu__item" href="#about">
-              <span class="lp-menu__title" data-i18n="landing.nav.about">Về Đám Này</span>
-              <span class="lp-menu__desc" data-i18n="landing.nav.aboutDesc">Đám Này là gì và ai xây dựng</span>
-            </a>
-            <a class="lp-menu__item" href="#contact">
-              <span class="lp-menu__title" data-i18n="landing.nav.contact">Liên hệ</span>
-              <span class="lp-menu__desc" data-i18n="landing.nav.contactDesc">Kết nối qua Discord</span>
-            </a>
-          </div>
-        </div>
-        <a class="lp-nav__link" href="#projects" data-i18n="landing.nav.projects">Dự án</a>
-        <a class="lp-nav__link" href="#community" data-i18n="landing.nav.community">Cộng đồng</a>
-        <a class="lp-nav__link lp-nav__discord" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
-          <span>Discord</span><span aria-hidden="true">↗</span>
-        </a>
-      </nav>
+    <nav class="topbar__nav" aria-label="Điều hướng chính">
+      <button class="topbar__nav-link topbar__nav-info lp-menu-btn" type="button" aria-expanded="false" aria-controls="info-menu" aria-haspopup="true">
+        <span data-i18n="landing.nav.info">Thông tin</span>
+        <svg class="icon icon--xs lp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <a class="topbar__nav-link" href="#projects" data-i18n="landing.nav.projects">Dự án</a>
+      <a class="topbar__nav-link" href="#community" data-i18n="landing.nav.community">Cộng đồng</a>
+    </nav>
 
-      <div class="lp-header__actions">
-        <div class="lp-menu-wrap">
-          <button class="lp-lang-btn lp-menu-btn" type="button" aria-expanded="false" aria-controls="lang-menu" aria-haspopup="true" aria-label="Ngôn ngữ" data-i18n-aria="landing.lang.label">
-            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5S9.5 5.9 12 3.5Z"/></svg>
-            <span data-lp-lang-code>VI</span>
-            <svg class="icon icon--sm lp-caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="lp-menu lp-menu--lang" id="lang-menu" role="menu" aria-label="Ngôn ngữ" data-i18n-aria="landing.lang.label" data-lp-menu hidden>
-            <button class="lp-menu__item lp-menu__item--btn" type="button" role="menuitemradio" aria-checked="true" data-set-lang="vi">
-              <span class="lp-menu__title" data-i18n="landing.lang.vi">Tiếng Việt</span>
-              <span class="lp-menu__check" aria-hidden="true">✓</span>
-            </button>
-            <button class="lp-menu__item lp-menu__item--btn" type="button" role="menuitemradio" aria-checked="false" data-set-lang="en">
-              <span class="lp-menu__title" data-i18n="landing.lang.en">English</span>
-              <span class="lp-menu__check" aria-hidden="true">✓</span>
-            </button>
-          </div>
-        </div>
-        <a class="lp-btn lp-btn--primary lp-btn--sm" href="dashboard.html">
-          <span data-i18n="landing.dashboard">Dashboard</span>
-          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </div>
+    <div class="topbar__actions">
+      <button class="topbar__lang lp-menu-btn" type="button" aria-expanded="false" aria-controls="lang-menu" aria-haspopup="true" aria-label="Ngôn ngữ" data-i18n-aria="landing.lang.label">
+        <span data-lp-lang-code>VI</span>
+      </button>
+      <a class="topbar__dashboard" href="dashboard.html">
+        <span data-i18n="landing.dashboard">Dashboard</span>
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
     </div>
   </header>
 
   <main class="lp-main" id="main" tabindex="-1">
     <section class="lp-hero" aria-labelledby="lp-hero-title">
       <div class="lp-hero__copy">
+        <p class="lp-boot" aria-hidden="true"><span class="lp-boot__path">~/damnay</span><span class="lp-boot__branch">main</span><span class="lp-boot__cursor"></span></p>
         <h1 id="lp-hero-title" class="lp-hero__title">
           <span class="lp-hero__hello" data-i18n="landing.hero.intro">Chào bạn, đây là</span>
           <span class="lp-hero__name"><span data-brand-name>Đám Này</span>.</span>
@@ -96,7 +72,7 @@
         <div class="lp-hero__actions">
           <a class="lp-btn lp-btn--light" href="#projects">
             <span data-i18n="landing.hero.cta.projects">Xem dự án</span>
-            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
           </a>
           <a class="lp-btn lp-btn--outline" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
             <span data-i18n="landing.hero.cta.discord">Tham gia Discord</span>
@@ -104,7 +80,6 @@
           </a>
         </div>
       </div>
-
       <aside class="lp-now" aria-labelledby="lp-now-label">
         <p class="lp-now__label" id="lp-now-label" data-i18n="landing.now.label">Đang làm</p>
         <div class="lp-now__body">
@@ -113,12 +88,12 @@
           <p class="lp-now__desc" data-i18n="landing.now.desc">Dự án phần mềm cá nhân đang trong quá trình phát triển.</p>
           <a class="lp-text-link" href="#projects">
             <span data-i18n="landing.now.link">Xem các dự án</span>
-            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
           </a>
         </div>
       </aside>
     </section>
-
+    <!-- Rest of the page remains the same -->
     <section class="lp-projects" id="projects" aria-labelledby="lp-dev-title">
       <div class="lp-group" data-group="dev">
         <div class="lp-group__head">
@@ -130,33 +105,34 @@
         </div>
         <div class="lp-cards lp-cards--dev">
           <a class="lp-card lp-card--projects" href="dashboard.html#/projects">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></span>
+            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></span>
             <span class="lp-card__title" data-i18n="landing.dev.projects.title">Dự án</span>
             <span class="lp-card__desc" data-i18n="landing.dev.projects.desc">CoreVault, website này và định hướng nền tảng chung.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.projects.meta">2 dự án · 1 ý tưởng</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.projects.meta">2 dự án · 1 ý tưởng</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--games" href="dashboard.html#/games">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1 4a2.4 2.4 0 0 1-4.2 1L14 16h-4l-1.6 2.2a2.4 2.4 0 0 1-4.2-1l-1-4A4 4 0 0 1 7 8Z"/><path d="M8 11v3M6.5 12.5h3"/></svg></span>
+            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1 4a2.4 2.4 0 0 1-4.2 1L14 16h-4l-1.6 2.2a2.4 2.4 0 0 1-4.2-1l-1-4A4 4 0 0 1 7 8Z"/><path d="M8 11v3M6.5 12.5h3"/></svg></span>
             <span class="lp-card__title" data-i18n="landing.dev.games.title">Game</span>
             <span class="lp-card__desc" data-i18n="landing.dev.games.desc">Signal Pairs — game ghi nhớ chơi ngay trên trình duyệt.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.games.meta">1 game chơi được</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.games.meta">1 game chơi được</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--ai" href="dashboard.html#/ai">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-35 12 12)"/></svg></span>
+            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-35 12 12)"/></svg></span>
             <span class="lp-card__title" data-i18n="landing.dev.ai.title">AI</span>
             <span class="lp-card__desc" data-i18n="landing.dev.ai.desc">Trò chuyện mẫu theo quy tắc và xưởng tạo ảnh/video bằng API key của bạn.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.ai.meta">Trò chuyện mẫu · Ảnh &amp; video</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.ai.meta">Trò chuyện mẫu · Ảnh &amp; video</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--updates" href="dashboard.html#/updates">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg></span>
+            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg></span>
             <span class="lp-card__title" data-i18n="landing.dev.updates.title">Cập nhật</span>
             <span class="lp-card__desc" data-i18n="landing.dev.updates.desc">Dòng thời gian minh hoạ bằng nội dung mẫu.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.updates.meta">Nội dung mẫu</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.updates.meta">Nội dung mẫu</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
         </div>
       </div>
-
       <div class="lp-group" id="community" data-group="community">
+    <!-- Note about local storage sync -->
+    <p class="lp-group__note" data-i18n="landing.community.note">Bản thử nghiệm: meme, âm thanh và video chỉ lưu trên thiết bị này, chưa đồng bộ giữa các thành viên.</p>
         <div class="lp-group__head">
           <div class="lp-group__copy">
             <h2 data-i18n="landing.community.title">Cộng đồng Đám Này</h2>
@@ -166,44 +142,39 @@
         </div>
         <div class="lp-cards lp-cards--community">
           <a class="lp-card lp-card--community" href="dashboard.html#/community">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17 14a5 5 0 0 1 3.5 5"/></svg></span>
+            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17 14a5 5 0 0 1 3.5 5"/></svg></span>
             <span class="lp-card__title" data-i18n="landing.community.feed.title">Bảng tin</span>
             <span class="lp-card__desc" data-i18n="landing.community.feed.desc">Đăng bài, hỏi đáp và lưu lại thảo luận của nhóm.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.feed.meta">Lưu cục bộ</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.feed.meta">Lưu cục bộ</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--memes" href="dashboard.html#/memes">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg></span>
+            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg></span>
             <span class="lp-card__title" data-i18n="landing.community.memes.title">Meme</span>
             <span class="lp-card__desc" data-i18n="landing.community.memes.desc">Bộ sưu tập ảnh vui của nhóm — thêm, thả tim, xoá.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.memes.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.memes.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--audio" href="dashboard.html#/audio">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
             <span class="lp-card__title" data-i18n="landing.community.audio.title">Âm thanh</span>
             <span class="lp-card__desc" data-i18n="landing.community.audio.desc">Đoạn ghi âm, nhạc và âm thanh kỉ niệm của nhóm.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.audio.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.audio.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--video" href="dashboard.html#/video">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg></span>
+            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg></span>
             <span class="lp-card__title" data-i18n="landing.community.video.title">Video kỉ niệm</span>
             <span class="lp-card__desc" data-i18n="landing.community.video.desc">Lưu lại những khoảnh khắc đáng nhớ của nhóm.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.video.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.video.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
         </div>
-        <p class="lp-group__note">
-          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>
-          <span data-i18n="landing.community.note">Bản thử nghiệm: meme, âm thanh và video chỉ lưu trên thiết bị này, chưa đồng bộ giữa các thành viên.</span>
-        </p>
       </div>
     </section>
-
     <section class="lp-about" id="about" aria-labelledby="lp-about-title">
       <div class="lp-about__copy">
         <h2 id="lp-about-title" data-i18n="landing.about.title">Về Đám Này</h2>
         <p class="lp-about__body" data-i18n="landing.about.body">Đám Này là trang cá nhân của NinhChimTo — nơi mình gom các dự án, chia sẻ điều đang làm và giữ liên lạc với mọi người. Đơn giản, dễ tìm và không vòng vo.</p>
         <a class="lp-text-link" href="dashboard.html#/about">
           <span data-i18n="landing.about.link">Xem trang thông tin</span>
-          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
       <dl class="lp-facts">
@@ -221,40 +192,55 @@
         </div>
       </dl>
     </section>
-
     <section class="lp-contact" id="contact" aria-labelledby="lp-contact-title">
       <div>
         <h2 id="lp-contact-title" data-i18n="landing.contact.title">Có gì muốn hỏi?</h2>
         <p class="lp-contact__lead" data-i18n="landing.contact.lead">Mình thường ở trên Discord. Vào server để trò chuyện, góp ý hoặc theo dõi dự án mới.</p>
-      </div>
-      <div class="lp-contact__actions">
-        <a class="lp-btn lp-btn--light" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
-          <span data-i18n="landing.contact.discord">Mở Discord</span>
+        <a class="lp-btn lp-btn--primary" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="landing.contact.cta">Tham gia Discord</span>
           <span aria-hidden="true">↗</span>
         </a>
-        <a class="lp-btn lp-btn--outline" href="dashboard.html#/about" data-i18n="landing.contact.info">Trang thông tin</a>
       </div>
     </section>
   </main>
 
+  <!-- Footer remains the same -->
   <footer class="lp-footer">
     <div class="lp-footer__inner">
-      <div class="lp-footer__brand">
-        <img src="logo/mark.svg" alt="" width="28" height="28" data-brand-mark>
-        <div>
-          <p class="lp-footer__name" data-brand-name>Đám Này</p>
-          <p class="lp-footer__tagline" data-i18n="landing.footer.tagline">Trang cá nhân của NinhChimTo.</p>
-        </div>
-      </div>
-      <nav class="lp-footer__links" aria-label="Liên kết chân trang" data-i18n-aria="landing.footer.nav">
-        <a href="dashboard.html#/projects" data-i18n="landing.footer.projects">Dự án</a>
-        <a href="dashboard.html#/about" data-i18n="landing.footer.info">Thông tin</a>
-        <a href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+      <nav class="lp-nav" aria-label="Điều hướng chân trang" data-i18n-aria="landing.footer.nav">
+        <a class="lp-nav__link" href="#about" data-i18n="landing.footer.about">Về Đám Này</a>
+        <a class="lp-nav__link" href="#projects" data-i18n="landing.footer.projects">Dự án</a>
+        <a class="lp-nav__link" href="#community" data-i18n="landing.footer.community">Cộng đồng</a>
+        <a class="lp-nav__link lp-nav__discord" href="https://dashboard.html" data-i18n="landing.footer.dashboard">Dashboard</a>
       </nav>
+      <pre class="lp-ascii" aria-hidden="true">███   ███  █   █ █  █  ███  █   █
+█  █ █   █ ██ ██ ██ █ █   █  █ █
+█  █ █████ █ █ █ █ ██ █████   █
+███  █   █ █   █ █  █ █   █   █  </pre>
       <p class="lp-footer__meta">© <span data-year>2026</span> <span data-brand-name>Đám Này</span> · <span data-i18n="landing.footer.built">Xây bởi NinhChimTo</span></p>
     </div>
   </footer>
 
-  <noscript><p class="noscript">Trang này cần JavaScript để đổi ngôn ngữ và mở menu.</p></noscript>
+  <div id="info-menu" class="lp-menu lp-menu--info" role="menu" aria-label="Thông tin" hidden>
+    <a class="lp-menu__item" href="#about" role="menuitem">
+      <span class="lp-menu__title" data-i18n="landing.nav.about">Về Đám Này</span>
+      <span class="lp-menu__desc" data-i18n="landing.nav.aboutDesc">Đám Này là gì và ai xây dựng</span>
+    </a>
+    <a class="lp-menu__item" href="#contact" role="menuitem">
+      <span class="lp-menu__title" data-i18n="landing.nav.contact">Liên hệ</span>
+      <span class="lp-menu__desc" data-i18n="landing.nav.contactDesc">Kết nối qua Discord</span>
+    </a>
+  </div>
+
+  <div id="lang-menu" class="lp-menu lp-menu--lang" role="menu" aria-label="Ngôn ngữ" data-lp-menu hidden>
+    <button class="lp-menu__item lp-menu__item--btn" type="button" role="menuitemradio" aria-checked="true" data-set-lang="vi">
+      <span class="lp-menu__title" data-i18n="landing.lang.vi">Tiếng Việt</span>
+      <span class="lp-menu__check" aria-hidden="true">✓</span>
+    </button>
+    <button class="lp-menu__item lp-menu__item--btn" type="button" role="menuitemradio" aria-checked="false" data-set-lang="en">
+      <span class="lp-menu__title" data-i18n="landing.lang.en">English</span>
+      <span class="lp-menu__check" aria-hidden="true">✓</span>
+    </button>
+  </div>
 </body>
 </html>

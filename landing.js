@@ -85,10 +85,39 @@
     } catch (_) {}
   }
 
+  /* Scroll-reveal entrance: sections and cards slide in once as they enter
+     the viewport. Skipped entirely for reduced-motion users. Stagger delays
+     live in CSS (nth-child) — the page stays free of inline styles. */
+  function setupReveal() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof IntersectionObserver !== "function") return;
+    const targets = $$(".lp-hero__copy, .lp-now, .lp-group__head, .lp-about__copy, .lp-facts, .lp-contact > div, .lp-cards .lp-card");
+    if (!targets.length) return;
+    targets.forEach((el) => el.classList.add("lp-reveal"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          io.unobserve(el);
+          el.classList.add("is-in");
+          // Once the entrance finishes, drop the reveal classes so normal
+          // hover transitions take over again.
+          window.setTimeout(() => {
+            el.classList.remove("lp-reveal", "is-in");
+          }, 1200);
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -5% 0px" }
+    );
+    targets.forEach((el) => io.observe(el));
+  }
+
   function boot() {
     applyStaticI18n();
     const year = $("[data-year]");
     if (year) year.textContent = String(new Date().getFullYear());
+    setupReveal();
 
     document.addEventListener("click", (e) => {
       const menuBtn = e.target.closest(".lp-menu-btn");

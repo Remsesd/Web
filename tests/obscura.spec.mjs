@@ -1164,7 +1164,7 @@ test('landing: public home hero, split groups, menus, language and Dashboard ent
 
   await expect(page).toHaveTitle(/Đám Này/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
-  await expect(page.locator('.lp-brand__name')).toHaveText('Đám Này');
+  await expect(page.locator('.topbar__brand-name')).toHaveText('Đám Này');
   await expect(page.locator('h1')).toContainText('Chào bạn, đây là');
   await expect(page.locator('h1')).toContainText('Đám Này.');
   await expect(page.locator('.lp-now')).toContainText('CoreVault');
@@ -1187,10 +1187,21 @@ test('landing: public home hero, split groups, menus, language and Dashboard ent
     'dashboard.html#/video',
   ]);
   await expect(page.locator('.lp-group__note')).toContainText('chỉ lưu trên thiết bị này');
-  await expect(page.locator('.lp-header a[href="dashboard.html"]')).toBeVisible();
-  await expect(page.locator('.lp-header .lp-nav__discord')).toHaveAttribute('rel', /noopener/);
-  await expect(page.locator('.lp-header .lp-nav__discord')).toHaveAttribute('href', 'https://discord.gg/Zbd288JtP7');
+  await expect(page.locator('.topbar__dashboard')).toBeVisible();
+  await expect(page.locator('.topbar__nav-discord')).toHaveAttribute('rel', /noopener/);
+  await expect(page.locator('.topbar__nav-discord')).toHaveAttribute('href', 'https://discord.gg/Zbd288JtP7');
   await expect(page.locator('.lp-facts')).toContainText('NinhChimTo');
+
+  // Tech accents: terminal boot line above the title, ASCII signature in the
+  // footer. Both are decorative and hidden from assistive tech.
+  await expect(page.locator('.lp-boot')).toBeVisible();
+  await expect(page.locator('.lp-boot')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.lp-boot__path')).toHaveText('~/damnay');
+  await expect(page.locator('.lp-ascii')).toBeVisible();
+  await expect(page.locator('.lp-ascii')).toHaveAttribute('aria-hidden', 'true');
+  const ascii = await page.locator('.lp-ascii').evaluate((el) => el.textContent);
+  expect(ascii).toContain('█   █');
+  expect(ascii.split('\n')).toHaveLength(4);
 
   // Projects and Community sit in the header nav beside the Info dropdown.
   await expect(page.locator('.lp-nav > .lp-nav__link[href="#projects"]')).toHaveText('Dự án');
@@ -1230,7 +1241,7 @@ test('landing: public home hero, split groups, menus, language and Dashboard ent
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#lang-menu')).toBeHidden();
   await expect(page.locator('h1')).toContainText('Hi, this is');
-  await expect(page.locator('.lp-brand__name')).toHaveText('Đám Này');
+  await expect(page.locator('.topbar__brand-name')).toHaveText('Đám Này');
   await expect(langBtn.locator('[data-lp-lang-code]')).toHaveText('EN');
   await expect(page.locator('.lp-group[data-group="community"] h2')).toHaveText('Đám Này community');
   expect(await page.evaluate(() => localStorage.getItem('damnay-language'))).toBe('en');
@@ -1453,7 +1464,7 @@ test('mobile landing: no horizontal overflow and menus fit', async ({ page }) =>
     await page.reload();
     await expect(page.locator('h1')).toContainText('Chào bạn, đây là');
     await expect(page.locator('.lp-card')).toHaveCount(8);
-    await expect(page.locator('.lp-brand__mark')).toBeVisible();
+    await expect(page.locator('.topbar__logo-link img')).toBeVisible();
 
     for (const lang of ['vi', 'en']) {
       if (lang === 'en') {
@@ -1467,7 +1478,7 @@ test('mobile landing: no horizontal overflow and menus fit', async ({ page }) =>
       // Core header controls stay visible and inside the viewport.
       const boxes = await page.evaluate(() => {
         const sels = [
-          '.lp-brand',
+          '.topbar__brand',
           '.lp-nav__link[href="#projects"]',
           '.lp-nav__link[href="#community"]',
           '.lp-menu-btn[aria-controls="info-menu"]',
@@ -1484,7 +1495,7 @@ test('mobile landing: no horizontal overflow and menus fit', async ({ page }) =>
       });
       for (const b of boxes) {
         expect(b.missing, `${b.sel} missing at ${width}px ${lang}`).toBeFalsy();
-        expect(b.visible, `${b.sel} hidden at ${width}px ${lang}`).toBe(true);
+        expect(b.visible, `${b.sel} hidden at ${width}px ${lang}`).toBe(true); // Menu button should be visible on mobile
         expect(b.left, `${b.sel} left edge at ${width}px ${lang}`).toBeGreaterThanOrEqual(-0.5);
         expect(b.right, `${b.sel} right edge at ${width}px ${lang}`).toBeLessThanOrEqual(width + 0.5);
       }
@@ -1515,7 +1526,7 @@ test('mobile landing: no horizontal overflow and menus fit', async ({ page }) =>
   }
 });
 
-test('particles: fixed background canvas, pointer trail, reduced motion, no click blocking', async ({ page }) => {
+test('particle network: ambient mesh, cursor hub, static under reduced motion, no click blocking', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
@@ -1526,24 +1537,44 @@ test('particles: fixed background canvas, pointer trail, reduced motion, no clic
     const s = getComputedStyle(el);
     return { position: s.position, pointerEvents: s.pointerEvents, zIndex: s.zIndex };
   });
-  expect(style.position).toBe('fixed');
-  expect(style.pointerEvents).toBe('none');
-  expect(style.zIndex).toBe('-1');
+  expect(style).toEqual({ position: 'fixed', pointerEvents: 'none', zIndex: '-1' });
 
-  const media = await page.evaluate(() => ({
+  const paintedPixels = () =>
+    page.evaluate(() => {
+      const c = document.getElementById('bg-particles');
+      const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 0) n++;
+      return n;
+    });
+
+  // The ambient mesh exists right away: drifting nodes joined by many links.
+  const info = await page.evaluate(() => ({
     reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     coarse: window.matchMedia('(hover: none), (pointer: coarse)').matches,
     enabled: window.DN.particles.enabled(),
+    count: window.DN.particles.count(),
+    links: window.DN.particles.links(),
   }));
-  expect(media.reduce).toBe(false);
-  expect(media.enabled).toBe(!media.coarse);
+  expect(info.reduce).toBe(false);
+  expect(info.enabled).toBe(!info.coarse);
+  expect(info.count).toBeGreaterThan(25); // Slightly fewer nodes due to denser packing
+  expect(info.links).toBeGreaterThan(15); // More connections due to denser network
+  expect(await paintedPixels()).toBeGreaterThan(300);
 
-  if (media.enabled) {
-    // Move the pointer across the background; particles spawn along the trail.
-    await page.mouse.move(140, 320);
-    await page.mouse.move(260, 360, { steps: 6 });
-    await page.mouse.move(380, 420, { steps: 8 });
-    await expect.poll(() => page.evaluate(() => window.DN.particles.count())).toBeGreaterThan(0);
+  if (info.enabled) {
+    // Sweep the pointer: the cursor joins the mesh as a hub without throwing,
+    // and the canvas keeps repainting nodes and links.
+    await page.mouse.move(200, 300);
+    await page.mouse.move(420, 360, { steps: 6 });
+    await page.mouse.move(640, 420, { steps: 8 });
+    await page.waitForTimeout(120);
+    const after = await page.evaluate(() => ({
+      count: window.DN.particles.count(),
+      links: window.DN.particles.links(),
+    }));
+    expect(after.count).toBeGreaterThan(30);
+    expect(after.links).toBeGreaterThan(10);
 
     // The canvas never sits on top of content for hit testing.
     const hit = await page.evaluate(() => {
@@ -1553,18 +1584,37 @@ test('particles: fixed background canvas, pointer trail, reduced motion, no clic
       return el ? el.closest('.lp-card') !== null : false;
     });
     expect(hit).toBe(true);
-
-    // Particles fade out on their own (rAF stops once empty).
-    await expect.poll(() => page.evaluate(() => window.DN.particles.count()), { timeout: 8000 }).toBe(0);
   }
 
-  // Dashboard shares the same layer.
+  // clear() wipes the layer for cleanup.
+  await page.evaluate(() => window.DN.particles.clear());
+  expect(await paintedPixels()).toBe(0);
+
+  // Reduced motion → the network is still drawn, but as a single static frame.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const staticInfo = await page.evaluate(() => ({
+    enabled: window.DN.particles.enabled(),
+    count: window.DN.particles.count(),
+    links: window.DN.particles.links(),
+  }));
+  expect(staticInfo.enabled).toBe(false);
+  expect(staticInfo.count).toBeGreaterThan(30);
+  expect(staticInfo.links).toBeGreaterThan(10);
+  expect(await paintedPixels()).toBeGreaterThan(300);
+  await page.emulateMedia({ reducedMotion: null });
+
+  // Dashboard shares the same ambient layer.
   await page.goto('/dashboard.html');
   await expect(page.locator('#bg-particles')).toHaveCount(1);
-  const dashStyle = await page.locator('#bg-particles').evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { position: s.position, pointerEvents: s.pointerEvents, zIndex: s.zIndex };
-  });
-  expect(dashStyle).toEqual({ position: 'fixed', pointerEvents: 'none', zIndex: '-1' });
+  const dash = await page.evaluate(() => ({
+    style: (() => {
+      const s = getComputedStyle(document.getElementById('bg-particles'));
+      return { position: s.position, pointerEvents: s.pointerEvents, zIndex: s.zIndex };
+    })(),
+    count: window.DN.particles.count(),
+  }));
+  expect(dash.style).toEqual({ position: 'fixed', pointerEvents: 'none', zIndex: '-1' });
+  expect(dash.count).toBeGreaterThan(30);
   expect(errors).toEqual([]);
 });
