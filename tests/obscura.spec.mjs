@@ -1164,7 +1164,7 @@ test('landing: public home hero, split groups, menus, language and Dashboard ent
 
   await expect(page).toHaveTitle(/Đám Này/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
-  await expect(page.locator('.topbar__brand-name')).toHaveText('Đám Này');
+  await expect(page.locator('.lp-brand__name')).toHaveText('Đám Này');
   await expect(page.locator('h1')).toContainText('Chào bạn, đây là');
   await expect(page.locator('h1')).toContainText('Đám Này.');
   await expect(page.locator('.lp-now')).toContainText('CoreVault');
@@ -1187,9 +1187,9 @@ test('landing: public home hero, split groups, menus, language and Dashboard ent
     'dashboard.html#/video',
   ]);
   await expect(page.locator('.lp-group__note')).toContainText('chỉ lưu trên thiết bị này');
-  await expect(page.locator('.topbar__dashboard')).toBeVisible();
-  await expect(page.locator('.topbar__actions a[href="https://discord.gg/Zbd288JtP7"]')).toHaveAttribute('rel', /noopener/);
-  await expect(page.locator('a[href="https://discord.gg/Zbd288JtP7"]').first()).toHaveAttribute('href', 'https://discord.gg/Zbd288JtP7');
+  await expect(page.locator('.lp-header a[href="dashboard.html"]')).toBeVisible();
+  await expect(page.locator('.lp-header .lp-nav__discord')).toHaveAttribute('rel', /noopener/);
+  await expect(page.locator('.lp-header .lp-nav__discord')).toHaveAttribute('href', 'https://discord.gg/Zbd288JtP7');
   await expect(page.locator('.lp-facts')).toContainText('NinhChimTo');
 
   // Tech accents: terminal boot line above the title, ASCII signature in the
@@ -1241,7 +1241,7 @@ test('landing: public home hero, split groups, menus, language and Dashboard ent
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#lang-menu')).toBeHidden();
   await expect(page.locator('h1')).toContainText('Hi, this is');
-  await expect(page.locator('.topbar__brand-name')).toHaveText('Đám Này');
+  await expect(page.locator('.lp-brand__name')).toHaveText('Đám Này');
   await expect(langBtn.locator('[data-lp-lang-code]')).toHaveText('EN');
   await expect(page.locator('.lp-group[data-group="community"] h2')).toHaveText('Đám Này community');
   expect(await page.evaluate(() => localStorage.getItem('damnay-language'))).toBe('en');
@@ -1464,7 +1464,7 @@ test('mobile landing: no horizontal overflow and menus fit', async ({ page }) =>
     await page.reload();
     await expect(page.locator('h1')).toContainText('Chào bạn, đây là');
     await expect(page.locator('.lp-card')).toHaveCount(8);
-    await expect(page.locator('.topbar__logo-link img')).toBeVisible();
+    await expect(page.locator('.lp-brand__mark')).toBeVisible();
 
     for (const lang of ['vi', 'en']) {
       if (lang === 'en') {
@@ -1478,7 +1478,7 @@ test('mobile landing: no horizontal overflow and menus fit', async ({ page }) =>
       // Core header controls stay visible and inside the viewport.
       const boxes = await page.evaluate(() => {
         const sels = [
-          '.topbar__brand',
+          '.lp-brand',
           '.lp-nav__link[href="#projects"]',
           '.lp-nav__link[href="#community"]',
           '.lp-menu-btn[aria-controls="info-menu"]',
