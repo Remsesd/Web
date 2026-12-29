@@ -86,31 +86,118 @@
   }
 
   /* Scroll-reveal entrance: sections and cards slide in once as they enter
-     the viewport. Skipped entirely for reduced-motion users. Stagger delays
-     live in CSS (nth-child) — the page stays free of inline styles. */
+     the viewport. Above-the-fold items use a CSS-only entrance; below-the-fold
+     items are driven by GSAP + ScrollTrigger, which only touches inline styles
+     once they scroll into view (so the initial page stays free of inline
+     style attributes). Skipped entirely for reduced-motion users. */
   function setupReveal() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (typeof IntersectionObserver !== "function") return;
     const targets = $$(".lp-hero__copy, .lp-now, .lp-group__head, .lp-about__copy, .lp-facts, .lp-contact > div, .lp-cards .lp-card");
     if (!targets.length) return;
-    targets.forEach((el) => el.classList.add("lp-reveal"));
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const el = entry.target;
-          io.unobserve(el);
-          el.classList.add("is-in");
-          // Once the entrance finishes, drop the reveal classes so normal
-          // hover transitions take over again.
-          window.setTimeout(() => {
-            el.classList.remove("lp-reveal", "is-in");
-          }, 1200);
-        });
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -5% 0px" }
-    );
-    targets.forEach((el) => io.observe(el));
+
+    const fold = window.innerHeight || document.documentElement.clientHeight || 720;
+    const above = [];
+    const below = [];
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < fold * 0.94) above.push(el);
+      else below.push(el);
+    });
+
+    function cssReveal(list) {
+      if (!list.length) return;
+      list.forEach((el) => el.classList.add("lp-reveal"));
+      // Let the hidden state paint once, then transition in. Once the
+      // entrance finishes, drop the classes so hover transitions take over.
+      window.setTimeout(() => {
+        list.forEach((el) => el.classList.add("is-in"));
+        window.setTimeout(() => {
+          list.forEach((el) => el.classList.remove("lp-reveal", "is-in"));
+        }, 1200);
+      }, 30);
+    }
+
+    cssReveal(above);
+
+    if (!below.length) return;
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    const canGsap =
+      gsap &&
+      ScrollTrigger &&
+      typeof gsap.registerPlugin === "function" &&
+      typeof gsap.fromTo === "function" &&
+      typeof ScrollTrigger.create === "function";
+    if (!canGsap) {
+      cssReveal(below);
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+    const seen = new Map();
+    below.forEach((el) => {
+      const parent = el.parentElement;
+      const idx = parent ? seen.get(parent) || 0 : 0;
+      if (parent) seen.set(parent, idx + 1);
+      el.classList.add("lp-gsap-pending");
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 90%",
+        once: true,
+        onEnter: () => {
+          el.classList.remove("lp-gsap-pending");
+          gsap.fromTo(
+            el,
+            { opacity: 0, y: 16 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.55,
+              ease: "power2.out",
+              delay: Math.min(idx * 0.055, 0.33),
+              onComplete: () => {
+                if (typeof gsap.set === "function") gsap.set(el, { clearProps: "opacity,transform" });
+                if (!el.getAttribute("style") || !el.getAttribute("style").trim()) el.removeAttribute("style");
+              }
+            }
+          );
+        }
+      });
+    });
+  }
+
+  /* 3D tilt on landing cards via vanilla-tilt. Instantiated lazily on the
+     first pointerenter and destroyed on pointerleave so the initial page has
+     no inline style attributes and reduced-motion/coarse pointers skip it. */
+  function setupTilt() {
+    if (typeof window.VanillaTilt !== "function") return;
+    const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarse = () => window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    $$(".lp-card").forEach((card) => {
+      let tilt = null;
+      card.addEventListener("pointerenter", () => {
+        if (tilt || reduced() || coarse()) return;
+        try {
+          tilt = new window.VanillaTilt(card, {
+            max: 5,
+            speed: 400,
+            glare: false,
+            scale: 1.01,
+            gyroscope: false
+          });
+        } catch (_) {
+          tilt = null;
+        }
+      });
+      card.addEventListener("pointerleave", () => {
+        if (!tilt) return;
+        try {
+          tilt.destroy();
+        } catch (_) {}
+        tilt = null;
+        card.removeAttribute("style");
+      });
+    });
   }
 
   function boot() {
@@ -118,6 +205,7 @@
     const year = $("[data-year]");
     if (year) year.textContent = String(new Date().getFullYear());
     setupReveal();
+    setupTilt();
 
     document.addEventListener("click", (e) => {
       const menuBtn = e.target.closest(".lp-menu-btn");

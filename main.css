@@ -154,6 +154,14 @@ body.landing {
   display: block;
   pointer-events: none;
 }
+/* Staging shell for tsParticles while its canvas warms up in a shadow root. */
+.bg-particles-host {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  visibility: hidden;
+}
 
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -2659,6 +2667,7 @@ select.input { cursor: pointer; }
 /* One-shot scroll-reveal entrance (landing.js adds/removes these classes). */
 .lp-reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.55s var(--ease), transform 0.55s var(--ease); }
 .lp-reveal.is-in { opacity: 1; transform: none; }
+.lp-gsap-pending { opacity: 0; }
 .lp-now.lp-reveal { transition-delay: 120ms; }
 .lp-cards .lp-card.lp-reveal:nth-child(2) { transition-delay: 55ms; }
 .lp-cards .lp-card.lp-reveal:nth-child(3) { transition-delay: 110ms; }
@@ -2880,5 +2889,6 @@ select.input { cursor: pointer; }
   .sp-card:hover:not(.is-up) { transform: none; }
   .lp-card:hover { transform: none; }
   .lp-reveal { opacity: 1 !important; transform: none !important; }
+  .lp-gsap-pending { opacity: 1 !important; }
 }
 

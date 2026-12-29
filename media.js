@@ -1,10 +1,10 @@
-/* Community media adapter: IndexedDB on this device, sample seeds, validation.
-   shortcut: IndexedDB stands in for a real backend; replace the bodies of
-   list/add/remove/toggleLike/reset with HTTP API calls when the backend ships
-   and the UI stays unchanged. */
+/* Community media adapter: localForage (IndexedDB) on this device, sample
+   seeds, validation. shortcut: localForage stands in for a real backend;
+   replace the bodies of list/add/remove/toggleLike/reset with HTTP API calls
+   when the backend ships and the UI stays unchanged. */
 (function () {
-  const DN = window.DN = window.DN || {};
-  const DB_NAME = "damnay-media";
+  const DN = (window.DN = window.DN || {});
+  const DB_NAME = "damnay-media-lf";
   const STORE = "items";
 
   const LIMITS = {
@@ -86,77 +86,43 @@
     }
   ];
 
-  let dbPromise = null;
+  let store = null;
   let readyPromise = null;
 
   function hasIDB() {
-    return typeof indexedDB !== "undefined";
+    return typeof indexedDB !== "undefined" && !!window.localforage;
+  }
+
+  function getStore() {
+    if (store) return store;
+    if (!hasIDB()) return null;
+    store = window.localforage.createInstance({
+      name: DB_NAME,
+      storeName: STORE,
+      driver: window.localforage.INDEXEDDB,
+      description: "Đám Này community media (local only)"
+    });
+    return store;
   }
 
   function seedList(kind) {
     return SEEDS.filter((s) => !kind || s.kind === kind).map((s) => ({ ...s }));
   }
 
-  function openDB() {
-    if (!hasIDB()) return Promise.reject(new Error("IndexedDB unavailable"));
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
-      try {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(STORE)) {
-            const store = db.createObjectStore(STORE, { keyPath: "id" });
-            store.createIndex("kind", "kind", { unique: false });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error || new Error("IndexedDB open failed"));
-      } catch (err) {
-        reject(err);
-      }
-    }).catch((err) => {
-      dbPromise = null;
-      throw err;
-    });
-    return dbPromise;
-  }
-
-  function reqP(req) {
-    return new Promise((resolve, reject) => {
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || new Error("IndexedDB request failed"));
-    });
-  }
-
-  function txDone(tx) {
-    return new Promise((resolve, reject) => {
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error || new Error("IndexedDB transaction failed"));
-      tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted"));
-    });
-  }
-
-  async function ensureSeeds(db) {
-    const count = await reqP(db.transaction(STORE, "readonly").objectStore(STORE).count());
-    if (count > 0) return;
-    const tx = db.transaction(STORE, "readwrite");
-    const store = tx.objectStore(STORE);
-    SEEDS.forEach((item) => store.put({ ...item }));
-    await txDone(tx);
-  }
-
   function ready() {
     if (!hasIDB()) return Promise.reject(new Error("IndexedDB unavailable"));
     if (!readyPromise) {
-      readyPromise = openDB()
-        .then(async (db) => {
-          await ensureSeeds(db);
-          return db;
+      const lf = getStore();
+      readyPromise = lf
+        .keys()
+        .then(async (keys) => {
+          if (!keys.length) {
+            for (const item of SEEDS) await lf.setItem(item.id, { ...item });
+          }
+          return lf;
         })
         .catch((err) => {
           readyPromise = null;
-          dbPromise = null;
           throw err;
         });
     }
@@ -174,24 +140,24 @@
   async function list(kind) {
     if (!hasIDB()) return seedList(kind);
     try {
-      const db = await ready();
-      const tx = db.transaction(STORE, "readonly");
-      const store = tx.objectStore(STORE);
-      const req = kind ? store.index("kind").getAll(kind) : store.getAll();
-      const rows = await reqP(req);
+      const lf = await ready();
+      const rows = [];
+      await lf.iterate((value) => {
+        if (value && (!kind || value.kind === kind)) rows.push(value);
+      });
       return sortItems(rows);
     } catch (_) {
       return seedList(kind);
     }
   }
 
-  async function getItem(db, id) {
-    return reqP(db.transaction(STORE, "readonly").objectStore(STORE).get(id));
+  async function getItem(lf, id) {
+    return lf.getItem(id);
   }
 
   async function add(kind, data) {
     if (!LIMITS[kind]) throw new Error("Unknown media kind");
-    const db = await ready();
+    const lf = await ready();
     const file = data.file;
     const item = {
       id: "media-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
@@ -208,43 +174,34 @@
       size: Number(file.size) || 0,
       name: String(file.name || "")
     };
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put(item);
-    await txDone(tx);
+    await lf.setItem(item.id, item);
     return item;
   }
 
   async function remove(id) {
-    const db = await ready();
-    const item = await getItem(db, id);
+    const lf = await ready();
+    const item = await getItem(lf, id);
     if (!item) return false;
     if (item.seed) throw new Error("Sample items cannot be deleted");
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).delete(id);
-    await txDone(tx);
+    await lf.removeItem(id);
     return true;
   }
 
   async function toggleLike(id) {
-    const db = await ready();
-    const item = await getItem(db, id);
+    const lf = await ready();
+    const item = await getItem(lf, id);
     if (!item) throw new Error("Item not found");
     item.liked = !item.liked;
     item.likes = Math.max(0, (Number(item.likes) || 0) + (item.liked ? 1 : -1));
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put(item);
-    await txDone(tx);
+    await lf.setItem(id, item);
     return item;
   }
 
   async function reset() {
     if (!hasIDB()) return;
-    const db = await ready();
-    const tx = db.transaction(STORE, "readwrite");
-    const store = tx.objectStore(STORE);
-    store.clear();
-    SEEDS.forEach((item) => store.put({ ...item }));
-    await txDone(tx);
+    const lf = await ready();
+    await lf.clear();
+    for (const item of SEEDS) await lf.setItem(item.id, { ...item });
   }
 
   function validate(kind, file, fields) {

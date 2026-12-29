@@ -1439,7 +1439,8 @@ test('theme: ocean palette, no lime leftovers, static-only pages', async ({ page
   expect(headers).toContain("connect-src 'self' https:");
   expect(headers).toContain("img-src 'self' data: blob: https:");
   expect(headers).toContain("media-src 'self' blob: https:");
-  expect(headers).toContain("script-src 'self'");
+  expect(headers).toContain("script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net");
+  expect(headers).not.toContain("unsafe-eval");
   expect(headers).toContain("base-uri 'self'");
 
   for (const path of ['/', '/dashboard.html']) {
@@ -1452,6 +1453,40 @@ test('theme: ocean palette, no lime leftovers, static-only pages', async ({ page
     );
     expect(inlineCount).toBe(0);
     await expect(page.locator('link[href="logo/mark.svg"]')).toHaveCount(1);
+
+    // Libraries ship from pinned CDN URLs (no vendor/ folder) with SRI.
+    const cdn = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('script[src]'))
+        .filter((s) => /^https:\/\//.test(s.getAttribute('src') || ''))
+        .map((s) => ({
+          src: s.getAttribute('src'),
+          integrity: s.getAttribute('integrity'),
+          crossorigin: s.getAttribute('crossorigin')
+        }))
+    );
+    expect(cdn.length).toBeGreaterThan(0);
+    cdn.forEach((s) => {
+      expect(s.src).toMatch(/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//);
+      expect(s.integrity).toMatch(/^sha384-/);
+      expect(s.crossorigin).toBe('anonymous');
+    });
+    const libs = await page.evaluate(
+      (p) =>
+        p === '/'
+          ? {
+              gsap: typeof window.gsap !== 'undefined' && typeof window.gsap.fromTo === 'function',
+              ScrollTrigger: typeof window.ScrollTrigger !== 'undefined',
+              tsParticles: typeof window.tsParticles !== 'undefined' && typeof window.loadFull === 'function',
+              VanillaTilt: typeof window.VanillaTilt === 'function'
+            }
+          : {
+              localforage: typeof window.localforage !== 'undefined' && typeof window.localforage.createInstance === 'function',
+              confetti: typeof window.confetti === 'function',
+              tsParticles: typeof window.tsParticles !== 'undefined'
+            },
+      path
+    );
+    Object.values(libs).forEach((ok) => expect(ok).toBe(true));
   }
 });
 

@@ -47,6 +47,22 @@ window.DN = window.DN || {};
     return `${m}:${s}`;
   }
 
+  function celebrate() {
+    if (typeof window.confetti !== "function") return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      window.confetti({
+        particleCount: 80,
+        spread: 68,
+        startVelocity: 38,
+        ticks: 140,
+        origin: { x: 0.5, y: 0.62 },
+        colors: ["#4d9fff", "#62a4ff", "#44bddd", "#8cc6ff", "#d7ecff"],
+        disableForReducedMotion: true
+      });
+    } catch (_) {}
+  }
+
   function mount(container, opts = {}) {
     const t = DN.t;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -171,6 +187,7 @@ window.DN = window.DN || {};
           `<p class="sp__win-body">${t("game.winBody", { moves: state.moves, time: fmtTime(state.elapsed) })}</p>` +
           (state.newBest ? `<p class="sp__win-best">${t("game.winNewBest")}</p>` : "") +
           `<button class="btn btn--primary btn--sm" type="button" data-sp="restart">${t("game.restart")}</button>`;
+        celebrate();
       }, reduced ? 120 : 420);
     }
 

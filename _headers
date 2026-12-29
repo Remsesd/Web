@@ -1,9 +1,14 @@
 # Security headers cho static hosting.
 # Netlify / Cloudflare Pages đọc file này tự động.
 # GitHub Pages KHÔNG hỗ trợ _headers — khi deploy lên đó, dùng Cloudflare (Rules) hoặc reverse proxy.
+#
+# Thư viện ngoài tải từ CDN có ghim phiên bản + SRI:
+# - cdnjs.cloudflare.com (Cloudflare CDN): GSAP, ScrollTrigger, tsParticles, localforage, vanilla-tilt
+# - cdn.jsdelivr.net: canvas-confetti (bản browser build)
+# Không cần thư mục vendor/ — CSP dưới đây chỉ mở đúng 2 origin CDN này.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self'; connect-src 'self' https:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self'; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
