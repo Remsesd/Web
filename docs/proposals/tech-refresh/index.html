@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Đề xuất giao diện — Engineering Blueprint · Đám Này</title>
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <p class="eyebrow">docs / proposals / tech-refresh</p>
+        <h1>“Engineering Blueprint” — ngầu kiểu kỹ thuật, không màu mè</h1>
+        <p class="lead">
+          Bằng chứng before/after chụp trực tiếp từ trang thật (Obscura, 1440×900 và 390×844).
+          Bản mockup chỉ phủ CSS + chèn vài khối DOM bằng file tạm; <strong>chưa sửa file production nào</strong>.
+        </p>
+      </div>
+      <span class="status">CHỜ DUYỆT</span>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><strong>0</strong><span>inline style khi tải trang</span></div>
+      <div class="stat"><strong>0 px</strong><span>tràn ngang ở 390px</span></div>
+      <div class="stat"><strong>≥ 5.61:1</strong><span>tương phản chữ nhỏ nhất (AA)</span></div>
+      <div class="stat"><strong>28/28</strong><span>test hiện tại vẫn pass</span></div>
+    </div>
+
+    <section>
+      <h2><span class="idx">A</span>Bằng chứng trước / sau</h2>
+      <p>
+        Điểm khác rõ nhất ở trang chủ: bỏ lưới chấm <code>radial-gradient</code> sau hero (đang render thành
+        các đốm xanh lớn che chữ trong bằng chứng), bỏ shimmer trên tiêu đề, thêm dải thông số mono và đánh số
+        section/thẻ; bề mặt thẻ phẳng, viền hairline, bán kính nhỏ hơn; giữ nguyên nền hạt tsParticles.
+      </p>
+
+      <figure class="pair">
+        <figcaption class="pair__head">
+          <span>Landing · desktop 1440×900</span>
+          <a href="after-landing-desktop.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-landing-desktop.png"><img src="before-landing-desktop.png" alt="Landing trước thay đổi"><span>Trước</span></a>
+          <a class="shot shot--after" href="after-landing-desktop.png"><img src="after-landing-desktop.png" alt="Landing sau thay đổi"><span>Sau</span></a>
+        </div>
+      </figure>
+
+      <figure class="pair">
+        <figcaption class="pair__head">
+          <span>Dashboard · Tổng quan · desktop 1440×900</span>
+          <a href="after-dashboard-desktop.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-dashboard-desktop.png"><img src="before-dashboard-desktop.png" alt="Dashboard trước thay đổi"><span>Trước</span></a>
+          <a class="shot shot--after" href="after-dashboard-desktop.png"><img src="after-dashboard-desktop.png" alt="Dashboard sau thay đổi"><span>Sau</span></a>
+        </div>
+      </figure>
+
+      <figure class="pair pair--mobile">
+        <figcaption class="pair__head">
+          <span>Landing · mobile 390×844</span>
+          <a href="after-landing-mobile.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-landing-mobile.png"><img src="before-landing-mobile.png" alt="Landing mobile trước thay đổi"><span>Trước</span></a>
+          <a class="shot shot--after" href="after-landing-mobile.png"><img src="after-landing-mobile.png" alt="Landing mobile sau thay đổi"><span>Sau</span></a>
+        </div>
+      </figure>
+
+      <p>
+        Toàn trang:
+        <a href="before-landing-full.png">landing trước</a> ·
+        <a href="after-landing-full.png">landing sau</a> ·
+        <a href="before-dashboard-full.png">dashboard trước</a> ·
+        <a href="after-dashboard-full.png">dashboard sau</a> ·
+        <a href="before-game-desktop.png">game trước</a> ·
+        <a href="after-game-desktop.png">game sau</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="idx">B</span>Đề xuất cụ thể (A1–A6)</h2>
+      <table>
+        <thead>
+          <tr><th>Mã</th><th>Thay đổi</th><th>Vì sao “ngầu” mà không màu mè</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>A1</td><td>Bỏ shimmer chữ + bỏ lưới chấm sau hero</td><td>Bớt nhiễu thị giác, tiêu đề trắng tĩnh đọc rõ; nền hạt tsParticles trở thành lớp không khí duy nhất.</td></tr>
+          <tr><td>A2</td><td>Dải thông số mono dưới hero: <code>STATIC SITE / CDN + SRI / VI-EN / LOCAL DATA</code></td><td>Nói chất kỹ thuật bằng dữ kiện thật của site, không cần hiệu ứng.</td></tr>
+          <tr><td>A3</td><td>Eyebrow đánh số: <code>01 Development</code>, <code>02 Community</code>, <code>03 About</code>, <code>04 Contact</code></td><td>Tạo nhịp tài liệu kỹ thuật/bản vẽ, giúp quét bố cục nhanh.</td></tr>
+          <tr><td>A4</td><td>Thẻ thành “spec sheet”: số <code>01–08</code> góc phải, bỏ gradient + glow, radius 10px, meta mono, icon vuông 8px</td><td>Phẳng – sắc – có cấu trúc; hover chỉ đổi viền + vạch accent + mũi tên.</td></tr>
+          <tr><td>A5</td><td>Chips/badge/pill mono vuông 5px; nút bỏ glow; thẻ “Đang làm”, facts, contact bỏ gradient</td><td>Giảm cảm giác SaaS template; màu xanh chỉ còn ở trạng thái/icon/liên kết.</td></tr>
+          <tr><td>A6</td><td>Dashboard cùng ngôn ngữ: spec strip ở hero, snapshot phẳng, pill/area-tag mono, card closing/feature phẳng</td><td>Hai trang là một hệ thống, không phải landing đẹp còn dashboard rời rạc.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2><span class="idx">C</span>Tùy chọn thêm (duyệt riêng nếu muốn)</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>B1 — Thanh trạng thái chân trang dashboard</h3>
+          <p>Một dòng mono <code>STATIC BUILD · LOCAL DATA · CDN + SRI · VI / EN</code> ở đáy dashboard. Không cần JS, chỉ là nhịp kết.</p>
+        </div>
+        <div class="card">
+          <h3>B2 — Phím tắt <code>D</code> mở Dashboard</h3>
+          <p>Trên landing, bấm <code>D</code> để vào Dashboard (bỏ qua khi đang gõ trong ô nhập); nút Dashboard có thêm <code>kbd</code> gợi ý. Có thật, dùng được, không trang trí.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="idx">D</span>Không đề xuất (để tránh màu mè)</h2>
+      <div class="card">
+        <ul>
+          <li>Glitch text, scanline toàn màn hình, neon glow nhiều màu, gradient chạy liên tục.</li>
+          <li>Nền 3D/WebGL, blob/aurora, custom cursor, marquee chữ, âm thanh tự phát.</li>
+          <li>Thêm thư viện mới hoặc đổi CSP — giữ đúng stack CDN + SRI hiện tại.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="idx">E</span>Nếu được duyệt</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Phạm vi</h3>
+          <ul>
+            <li>Gộp <code>proposal.css</code> vào <code>main.css</code> (không ship file override).</li>
+            <li>Thêm markup tĩnh vào <code>index.html</code> + template <code>renderHome()</code> trong <code>app.js</code> + khoá i18n VI/EN.</li>
+            <li>B2 (nếu chọn): listener phím trong <code>landing.js</code>.</li>
+            <li>Chạy lại <code>npm run go</code> (28 test + bổ sung assert cho spec strip/eyebrow), cập nhật ảnh chụp nếu cần.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Rủi ro &amp; rollback</h3>
+          <ul>
+            <li>Thấp: chỉ CSS + markup tĩnh; không đổi hành vi, dữ liệu, route hay CSP.</li>
+            <li>Không tăng chi phí tải (không thêm file JS/CSS ngoài).</li>
+            <li>Rollback bằng 1 commit.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="idx">F</span>Checklist phê duyệt</h2>
+      <ul class="check">
+        <li>A1–A6 (khuyên duyệt trọn gói) — hoặc ghi rõ mã muốn bỏ</li>
+        <li>B1 — thanh trạng thái chân dashboard</li>
+        <li>B2 — phím tắt <code>D</code> mở Dashboard</li>
+      </ul>
+      <p class="after-note">Chi tiết đầy đủ ở <a href="DE-XUAT.md">DE-XUAT.md</a> · CSS mockup ở <a href="proposal.css">proposal.css</a>.</p>
+    </section>
+
+    <p class="foot">Đám Này · Đề xuất thiết kế “Engineering Blueprint” · 29/12/2026 · Chưa áp dụng vào production</p>
+  </div>
+</body>
+</html>

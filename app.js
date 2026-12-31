@@ -9,43 +9,9 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
-  const ICONS = {
-    home: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.3"/>',
-    games: '<path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1 4a2.4 2.4 0 0 1-4.2 1L14 16h-4l-1.6 2.2a2.4 2.4 0 0 1-4.2-1l-1-4A4 4 0 0 1 7 8Z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".8" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13.5" r=".8" fill="currentColor" stroke="none"/>',
-    ai: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-35 12 12)"/>',
-    community: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17 14a5 5 0 0 1 3.5 5"/>',
-    projects: '<path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>',
-    updates: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
-    chevron: '<path d="m6 9 6 6 6-6"/>',
-    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    external: '<path d="M8 16 16 8M9 8h7v7"/>',
-    play: '<path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor" stroke="none"/>',
-    upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
-    send: '<path d="M4 12 20 4l-5.5 16-2.8-6.7L4 12Z"/>',
-    copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
-    check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
-    bookmark: '<path d="M6.5 4.5h11v15l-5.5-3.6-5.5 3.6v-15Z"/>',
-    heart: '<path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 7.8a4 4 0 0 1 7 2.6C19 15.6 12 20 12 20Z"/>',
-    comment: '<path d="M20 15a2 2 0 0 1-2 2H8l-4 3V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10Z"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    close: '<path d="m6 6 12 12M18 6 6 18"/>',
-    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/>',
-    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
-    file: '<path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v4h4"/>',
-    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
-    reset: '<path d="M4 4v5h5"/><path d="M4.5 9a8 8 0 1 1 1.8 8.4"/>',
-    memes: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/>',
-    audio: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
-    video: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>',
-    download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19h15"/>'
-  };
-
+  // Icon set lives in icons.js (geometric science/tech line icons, inline SVG).
   function icon(name, cls) {
-    return (
-      `<svg class="${cls || "icon"}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" ` +
-      `stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`
-    );
+    return DN.icon(name, cls);
   }
 
   function esc(value) {
@@ -141,10 +107,7 @@
 
   const state = {
     posts: [],
-    chats: [],
-    activeChatId: null,
     gameBest: null,
-    pending: null,
     studio: freshStudio(),
     route: null,
     routeAbort: null,
@@ -226,46 +189,6 @@
 
   function saveCommunity() {
     writeJSON(KEYS.community, { posts: state.posts });
-  }
-
-  function normalizeAI(raw) {
-    if (!raw || typeof raw !== "object" || !Array.isArray(raw.conversations)) return { conversations: [] };
-    const conversations = [];
-    for (const c of raw.conversations) {
-      if (!c || typeof c !== "object" || typeof c.id !== "string" || !c.id || !Array.isArray(c.messages)) continue;
-      const messages = [];
-      for (const m of c.messages) {
-        if (!m || typeof m !== "object") continue;
-        if (m.role === "user" && typeof m.text === "string" && m.text.trim()) {
-          messages.push({ role: "user", text: m.text, at: typeof m.at === "number" ? m.at : Date.now() });
-        } else if (m.role === "assistant") {
-          const rule = Object.prototype.hasOwnProperty.call(C.aiReplies, m.rule) ? m.rule : "fallback";
-          messages.push({ role: "assistant", rule, at: typeof m.at === "number" ? m.at : Date.now() });
-        }
-      }
-      if (!messages.length) continue;
-      conversations.push({
-        id: c.id,
-        createdAt: typeof c.createdAt === "number" ? c.createdAt : Date.now(),
-        updatedAt: typeof c.updatedAt === "number" ? c.updatedAt : Date.now(),
-        messages
-      });
-    }
-    return { conversations };
-  }
-
-  function loadAI() {
-    const raw = readJSON(KEYS.ai);
-    if (raw === undefined) return { conversations: [] };
-    const valid = normalizeAI(raw);
-    if (Array.isArray(raw.conversations) && raw.conversations.length && !valid.conversations.length) {
-      writeJSON(KEYS.ai, valid);
-    }
-    return valid;
-  }
-
-  function saveChats() {
-    writeJSON(KEYS.ai, { conversations: state.chats });
   }
 
   function loadGameBest() {
@@ -748,6 +671,42 @@
           "</aside>" +
         "</section>" +
 
+        '<section class="quick-launch" aria-labelledby="quick-title">' +
+          '<div class="quick-launch__head">' +
+            `<h2 id="quick-title">${t("home.quick.title")}</h2>` +
+            `<span>${t("home.quick.note")}</span>` +
+          "</div>" +
+          '<div class="quick-launch__grid">' +
+            '<a class="quick-card quick-card--ai" href="ai.html">' +
+              `<span class="quick-card__icon">${icon("ai")}</span>` +
+              '<span class="quick-card__body">' +
+                `<span class="quick-card__kicker">${t("home.quick.ai.kicker")}</span>` +
+                `<span class="quick-card__title">${t("home.quick.ai.title")}</span>` +
+                `<span class="quick-card__desc">${t("home.quick.ai.desc")}</span>` +
+              "</span>" +
+              icon("arrow", "icon icon--sm quick-card__arrow") +
+            "</a>" +
+            `<a class="quick-card quick-card--games" href="#/games/${featuredGame.id}">` +
+              `<span class="quick-card__icon">${icon("games")}</span>` +
+              '<span class="quick-card__body">' +
+                `<span class="quick-card__kicker">${t("home.quick.games.kicker")}</span>` +
+                `<span class="quick-card__title">${t("home.quick.games.title")}</span>` +
+                `<span class="quick-card__desc">${t("home.quick.games.desc")}</span>` +
+              "</span>" +
+              icon("arrow", "icon icon--sm quick-card__arrow") +
+            "</a>" +
+            '<a class="quick-card quick-card--community" href="#/community">' +
+              `<span class="quick-card__icon">${icon("community")}</span>` +
+              '<span class="quick-card__body">' +
+                `<span class="quick-card__kicker">${t("home.quick.community.kicker")}</span>` +
+                `<span class="quick-card__title">${t("home.quick.community.title")}</span>` +
+                `<span class="quick-card__desc">${t("home.quick.community.desc")}</span>` +
+              "</span>" +
+              icon("arrow", "icon icon--sm quick-card__arrow") +
+            "</a>" +
+          "</div>" +
+        "</section>" +
+
         '<section class="home-section" aria-labelledby="featured-title">' +
           '<div class="section-head">' +
             `<h2 id="featured-title">${t("home.featured.title")}</h2>` +
@@ -773,14 +732,16 @@
             '<article class="module module--ai" aria-labelledby="mod-ai-title">' +
               `<div class="module__head"><span class="area-tag area-tag--ai">${icon("ai", "icon icon--sm")}${t("areas.ai")}</span>${pill("simulated")}</div>` +
               '<div class="module__body">' +
-                '<div class="chat-preview" aria-hidden="true">' +
-                  `<p class="chat-preview__user">${t("home.ai.sampleUser")}</p>` +
-                  `<p class="chat-preview__bot">${t("home.ai.sampleBot")}</p>` +
+                '<div class="ai-launch" aria-hidden="true">' +
+                  '<span class="ai-launch__tag">CORE SIM · LOCAL</span>' +
+                  '<p class="ai-launch__line"><b>&gt;</b> open /ai.html</p>' +
+                  '<p class="ai-launch__line"><b>&gt;</b> history · model · markdown</p>' +
+                  '<p class="ai-launch__line ai-launch__line--dim">$ no API key required</p>' +
                 "</div>" +
                 `<h3 id="mod-ai-title" class="sr-only">${t("areas.ai")}</h3>` +
                 `<p class="module__note">${t("home.ai.note")}</p>` +
                 '<div class="module__actions">' +
-                  `<a class="btn btn--outline btn--sm" href="#/ai">${t("home.ai.cta")}${icon("arrow", "icon icon--sm")}</a>` +
+                  `<a class="btn btn--outline btn--sm" href="ai.html">${t("home.ai.cta")}${icon("arrow", "icon icon--sm")}</a>` +
                   `<a class="text-link" href="#/ai/tools">${t("home.ai.studioCta")}${icon("arrow", "icon icon--sm")}</a>` +
                 "</div>" +
               "</div>" +
@@ -1385,318 +1346,49 @@
     syncFileUi();
   }
 
-  /* ----- AI (local simulated chat) --------------------------------------- */
-
-  function activeChat() {
-    return state.chats.find((c) => c.id === state.activeChatId) || null;
-  }
-
-  function chatTitle(conv) {
-    const first = conv && conv.messages.find((m) => m.role === "user");
-    if (!first) return t("ai.untitled");
-    const text = first.text.replace(/\s+/g, " ").trim();
-    return text.length > 46 ? text.slice(0, 45).trimEnd() + "…" : text;
-  }
-
-  function aiListHtml() {
-    const items = state.chats
-      .map((conv) => {
-        const active = conv.id === state.activeChatId;
-        const pending = state.pending && state.pending.convId === conv.id;
-        return (
-          `<li><button class="ai-conv${active ? " is-active" : ""}" type="button" data-chat-id="${esc(conv.id)}"${active ? ' aria-current="true"' : ""}>` +
-            `<span class="ai-conv__title">${esc(chatTitle(conv))}</span>` +
-            `<span class="ai-conv__meta">${esc(pending ? t("ai.typing") : t("ai.messageCount", { n: conv.messages.length }))}</span>` +
-          "</button></li>"
-        );
-      })
-      .join("");
-    return (
-      '<div class="ai-list__head">' +
-        `<span class="ai-list__label">${t("ai.conversations")}</span>` +
-        `<button class="icon-btn ai-list__close" type="button" data-ai="close-list" aria-label="${t("ai.closeHistory")}">${icon("close")}</button>` +
-      "</div>" +
-      (items ? `<ul class="ai-convs" role="list">${items}</ul>` : `<p class="ai-list__empty">${t("ai.noConversations")}</p>`)
-    );
-  }
-
-  function aiMessageHtml(msg) {
-    if (msg.role === "user") {
-      return (
-        '<div class="msg msg--user">' +
-          `<div class="msg__bubble">${esc(msg.text)}</div>` +
-          `<p class="msg__meta">${t("ai.you")}</p>` +
-        "</div>"
-      );
-    }
-    const rule = Object.prototype.hasOwnProperty.call(C.aiReplies, msg.rule) ? msg.rule : "fallback";
-    const links = C.aiRuleLinks[rule] || [];
-    return (
-      '<div class="msg msg--bot">' +
-        `<span class="msg__avatar" aria-hidden="true"><img src="${esc(brand.mark)}" alt="" width="22" height="22"></span>` +
-        '<div class="msg__main">' +
-          `<p class="msg__meta">${t("ai.bot")}</p>` +
-          `<div class="msg__bubble">${esc(loc(C.aiReplies[rule]))}</div>` +
-          (links.length
-            ? '<div class="msg__links">' +
-              links
-                .map((link) => `<a class="msg__link" href="${esc(link.href)}">${esc(t(link.labelKey))}${icon("arrow", "icon icon--sm")}</a>`)
-                .join("") +
-              "</div>"
-            : "") +
-          '<div class="msg__tools">' +
-            `<button class="msg__copy" type="button" data-copy-rule="${esc(rule)}" title="${t("ai.copy")}" aria-label="${t("ai.copy")}">${icon("copy", "icon icon--sm")}<span>${t("ai.copy")}</span></button>` +
-          "</div>" +
-        "</div>" +
-      "</div>"
-    );
-  }
-
-  function aiMessagesHtml() {
-    const conv = activeChat();
-    const pending = state.pending && conv && state.pending.convId === conv.id;
-    if (!conv || !conv.messages.length) {
-      return (
-        '<div class="ai-empty">' +
-          `<div class="ai-empty__icon">${icon("ai")}</div>` +
-          `<h2>${t("ai.emptyTitle")}</h2>` +
-          `<p>${t("ai.emptyBody")}</p>` +
-          `<div class="ai-suggestions" role="group" aria-label="${t("ai.suggestionsLabel")}">` +
-            [1, 2, 3]
-              .map((n) => `<button class="suggestion" type="button" data-suggest="${n}">${esc(t("ai.suggestion" + n))}</button>`)
-              .join("") +
-          "</div>" +
-        "</div>"
-      );
-    }
-    return (
-      '<div class="ai-thread">' +
-      conv.messages.map(aiMessageHtml).join("") +
-      (pending
-        ? '<div class="msg msg--bot msg--typing">' +
-          `<span class="msg__avatar" aria-hidden="true"><img src="${esc(brand.mark)}" alt="" width="22" height="22"></span>` +
-          '<div class="msg__main">' +
-            `<p class="msg__meta">${t("ai.bot")}</p>` +
-            `<div class="msg__bubble"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr-only">${t("ai.typing")}</span></div>` +
-          "</div>" +
-        "</div>"
-        : "") +
-      "</div>"
-    );
-  }
-
-  function refreshAIChat(scroll) {
-    const chatWrap = $("#ai-messages");
-    if (!chatWrap) return;
-    const conv = activeChat();
-    const titleEl = $("#ai-chat-title");
-    if (titleEl) titleEl.textContent = conv ? chatTitle(conv) : t("ai.untitled");
-    const listEl = $("#ai-list");
-    if (listEl) listEl.innerHTML = aiListHtml();
-    chatWrap.setAttribute("aria-busy", String(Boolean(state.pending)));
-    chatWrap.innerHTML = aiMessagesHtml();
-    updateAIComposer();
-    if (scroll) chatWrap.scrollTop = chatWrap.scrollHeight;
-  }
-
-  function updateAIComposer() {
-    const input = $("#ai-input");
-    const send = $("#ai-send");
-    if (!input || !send) return;
-    send.disabled = Boolean(state.pending) || !input.value.trim();
-  }
-
-  function detectRule(text) {
-    const normalized = normText(text);
-    for (const rule of C.aiRules) {
-      if (rule.re.test(normalized)) return rule.id;
-    }
-    return "fallback";
-  }
-
-  function finishPendingNow() {
-    if (!state.pending) return;
-    const p = state.pending;
-    clearTimeout(p.timer);
-    state.pending = null;
-    const target = state.chats.find((c) => c.id === p.convId);
-    if (target) {
-      target.messages.push({ role: "assistant", rule: p.rule, at: Date.now() });
-      target.updatedAt = Date.now();
-      saveChats();
-    }
-  }
-
-  function cancelPending() {
-    if (!state.pending) return;
-    clearTimeout(state.pending.timer);
-    state.pending = null;
-  }
-
-  function scheduleAIReply(conv, rule) {
-    const timer = setTimeout(() => {
-      if (!state.pending || state.pending.convId !== conv.id) return;
-      state.pending = null;
-      const target = state.chats.find((c) => c.id === conv.id);
-      if (target) {
-        target.messages.push({ role: "assistant", rule, at: Date.now() });
-        target.updatedAt = Date.now();
-        saveChats();
-      }
-      if (state.route && state.route.name === "ai" && $("#ai-messages")) {
-        refreshAIChat(true);
-      }
-    }, 750);
-    state.pending = { convId: conv.id, rule, timer };
-  }
-
-  function sendChatMessage(raw) {
-    const input = $("#ai-input");
-    const text = String(raw || "").trim();
-    if (!text || state.pending) return;
-    let conv = activeChat();
-    const now = Date.now();
-    if (!conv) {
-      conv = {
-        id: "chat-" + now.toString(36) + "-" + Math.random().toString(36).slice(2, 6),
-        createdAt: now,
-        updatedAt: now,
-        messages: []
-      };
-      state.chats.unshift(conv);
-      state.activeChatId = conv.id;
-    }
-    conv.messages.push({ role: "user", text: text.slice(0, 1000), at: now });
-    conv.updatedAt = now;
-    saveChats();
-    scheduleAIReply(conv, detectRule(text));
-    if (input) input.value = "";
-    refreshAIChat(true);
-    if (input) input.focus({ preventScroll: true });
-  }
+  /* ----- AI hub (dedicated chat lives in ai.html) ------------------------- */
 
   function renderAI() {
+    const specs = [
+      { icon: "cpu", title: t("ai.hub.spec1.title"), desc: t("ai.hub.spec1.desc") },
+      { icon: "shield", title: t("ai.hub.spec2.title"), desc: t("ai.hub.spec2.desc") },
+      { icon: "bolt", title: t("ai.hub.spec3.title"), desc: t("ai.hub.spec3.desc") }
+    ];
     return (
-      '<div class="view-ai">' +
+      '<div class="view-ai view-ai-hub">' +
         '<header class="page-head">' +
-          `<div><h1>${t("ai.title")}</h1><p class="page-lead">${t("ai.lead")}</p></div>` +
-          `<div class="page-actions"><a class="btn btn--outline" href="#/ai/tools">${t("sub.ai.tools")}${icon("arrow")}</a></div>` +
+          `<div><h1>${t("ai.title")}</h1><p class="page-lead">${t("ai.hub.lead")}</p></div>` +
+          `<div class="page-actions"><a class="btn btn--primary" href="ai.html">${icon("ai")}<span>${t("ai.hub.open")}</span></a></div>` +
         "</header>" +
         `<div class="notice notice--sim">${icon("info")}<p>${t("ai.banner")}</p></div>` +
-        '<div class="ai-layout" id="ai-layout">' +
-          `<aside class="ai-list" id="ai-list" aria-label="${t("ai.conversations")}"></aside>` +
-          '<button class="ai-backdrop" type="button" data-ai="close-list" tabindex="-1" aria-hidden="true"></button>' +
-          '<section class="ai-chat" aria-label="' + t("ai.title") + '">' +
-            '<header class="ai-chat__head">' +
-              `<button class="btn btn--ghost btn--sm ai-history-toggle" type="button" data-ai="toggle-list" aria-expanded="false" aria-controls="ai-list">${icon("community", "icon icon--sm")}${t("ai.history")}</button>` +
-              `<h2 class="ai-chat__title" id="ai-chat-title">${t("ai.untitled")}</h2>` +
-              `<button class="btn btn--outline btn--sm" type="button" data-ai="new">${icon("plus", "icon icon--sm")}${t("ai.newChat")}</button>` +
-            "</header>" +
-            `<div class="ai-messages" id="ai-messages" role="log" aria-live="polite" aria-label="${t("ai.conversations")}"></div>` +
-            '<form class="ai-composer" id="ai-form" novalidate>' +
-              `<label class="sr-only" for="ai-input">${t("ai.inputLabel")}</label>` +
-              `<textarea id="ai-input" rows="2" maxlength="1000" placeholder="${t("ai.placeholder")}" aria-label="${t("ai.inputLabel")}"></textarea>` +
-              `<button class="btn btn--primary ai-send" id="ai-send" type="submit" disabled>${icon("send")}<span>${t("ai.send")}</span></button>` +
-              `<p class="ai-composer__hint">${t("ai.enterHint")}</p>` +
-            "</form>" +
-          "</section>" +
-        "</div>" +
+        '<section class="ai-hub" aria-labelledby="ai-hub-title">' +
+          '<div class="ai-hub__main">' +
+            `<p class="ai-hub__kicker">${icon("ai", "icon icon--sm")}${t("ai.hub.kicker")}</p>` +
+            `<h2 id="ai-hub-title">${t("ai.hub.title")}</h2>` +
+            `<p>${t("ai.hub.body")}</p>` +
+            '<div class="ai-hub__actions">' +
+              `<a class="btn btn--primary" href="ai.html">${t("ai.hub.open")}${icon("arrow")}</a>` +
+              `<a class="btn btn--outline" href="#/ai/tools">${icon("sliders")}<span>${t("ai.hub.studio")}</span></a>` +
+            "</div>" +
+            '<ul class="ai-hub__checks" role="list">' +
+              ["check1", "check2", "check3", "check4"]
+                .map((k) => `<li>${icon("check", "icon icon--sm")}${t("ai.hub." + k)}</li>`)
+                .join("") +
+            "</ul>" +
+          "</div>" +
+          `<aside class="ai-hub__side" aria-label="${t("ai.hub.specLabel")}">` +
+            specs
+              .map(
+                (s) =>
+                  '<div class="ai-hub__spec">' +
+                    `<span class="ai-hub__spec-icon">${icon(s.icon)}</span>` +
+                    `<div><strong>${s.title}</strong><span>${s.desc}</span></div>` +
+                  "</div>"
+              )
+              .join("") +
+          "</aside>" +
+        "</section>" +
       "</div>"
-    );
-  }
-
-  function bindAI(signal) {
-    const view = $("#view");
-    const layout = $("#ai-layout", view);
-    const input = $("#ai-input", view);
-    if (!layout || !input) return;
-
-    function closeMobileList() {
-      layout.classList.remove("is-list-open");
-      const toggle = $(".ai-history-toggle", view);
-      if (toggle) toggle.setAttribute("aria-expanded", "false");
-    }
-
-    function newConversation() {
-      finishPendingNow();
-      state.activeChatId = null;
-      input.value = "";
-      closeMobileList();
-      refreshAIChat(false);
-      input.focus({ preventScroll: true });
-    }
-
-    refreshAIChat(true);
-
-    view.addEventListener(
-      "submit",
-      (e) => {
-        if (e.target.id !== "ai-form") return;
-        e.preventDefault();
-        sendChatMessage(input.value);
-      },
-      { signal }
-    );
-
-    input.addEventListener("input", updateAIComposer, { signal });
-    input.addEventListener(
-      "keydown",
-      (e) => {
-        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-          e.preventDefault();
-          sendChatMessage(input.value);
-        }
-      },
-      { signal }
-    );
-
-    view.addEventListener(
-      "click",
-      (e) => {
-        const action = e.target.closest("[data-ai]");
-        if (action) {
-          const what = action.dataset.ai;
-          if (what === "new") return newConversation();
-          if (what === "toggle-list") {
-            const open = !layout.classList.contains("is-list-open");
-            layout.classList.toggle("is-list-open", open);
-            action.setAttribute("aria-expanded", String(open));
-            if (open) {
-              const first = layout.querySelector("[data-chat-id]");
-              if (first) first.focus({ preventScroll: true });
-            }
-            return;
-          }
-          if (what === "close-list") {
-            closeMobileList();
-            const toggle = $(".ai-history-toggle", view);
-            if (toggle) toggle.focus({ preventScroll: true });
-            return;
-          }
-        }
-        const convBtn = e.target.closest("[data-chat-id]");
-        if (convBtn) {
-          state.activeChatId = convBtn.dataset.chatId;
-          input.value = "";
-          closeMobileList();
-          refreshAIChat(true);
-          input.focus({ preventScroll: true });
-          return;
-        }
-        const suggest = e.target.closest("[data-suggest]");
-        if (suggest) {
-          const n = suggest.dataset.suggest;
-          sendChatMessage(t("ai.suggestion" + n));
-          return;
-        }
-        const copyBtn = e.target.closest("[data-copy-rule]");
-        if (copyBtn) {
-          const rule = copyBtn.dataset.copyRule;
-          const text = loc(C.aiReplies[rule] || C.aiReplies.fallback);
-          copyText(text).then((ok) => showToast(t(ok ? "ai.copied" : "ai.copyFail")));
-        }
-      },
-      { signal }
     );
   }
 
@@ -4446,7 +4138,6 @@
       case "games": bindGames(sig); break;
       case "game": bindGameDetail(sig, resolved.param); break;
       case "upload": bindUpload(sig); break;
-      case "ai": bindAI(sig); break;
       case "ai-tools": bindStudio(sig); break;
       case "community": bindCommunityFeed(sig); break;
       case "community-saved": bindCommunitySaved(sig); break;
@@ -4508,13 +4199,9 @@
   /* ----- Reset demo data ------------------------------------------------- */
 
   function resetDemoData() {
-    cancelPending();
     Object.keys(KEYS).forEach((k) => removeKey(KEYS[k]));
     state.posts = loadCommunity();
-    state.chats = [];
-    state.activeChatId = null;
     state.gameBest = null;
-    state.pending = null;
     renderProfilePopover();
     const finish = () => {
       renderRoute({ preserveScroll: true });
@@ -4722,8 +4409,6 @@
 
   function boot() {
     state.posts = loadCommunity();
-    state.chats = loadAI().conversations;
-    state.activeChatId = state.chats.length ? state.chats[0].id : null;
     state.gameBest = loadGameBest();
 
     applyStaticI18n();

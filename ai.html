@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#242424">
+  <meta name="description" content="Đám Này AI — giao diện trò chuyện toàn màn hình, lịch sử lưu cục bộ và phản hồi mô phỏng theo quy tắc." data-i18n-content="ai.metaDesc">
+  <title>Đám Này AI — Trò chuyện</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Đám Này">
+  <meta property="og:title" content="Đám Này AI — Trò chuyện">
+  <meta property="og:description" content="Trang trò chuyện riêng của Đám Này: lịch sử, model, đính kèm tệp và Markdown — mô phỏng cục bộ.">
+  <meta property="og:url" content="https://remsesd.github.io/Web/ai.html">
+  <meta property="og:image" content="https://remsesd.github.io/Web/logo/icon-512.png">
+  <meta property="og:locale" content="vi_VN">
+  <meta name="twitter:card" content="summary">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="logo/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="logo/icon-192.png">
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="ai.css">
+  <script src="brand.js" defer></script>
+  <script src="i18n.js" defer></script>
+  <script src="icons.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="ai.js" defer></script>
+</head>
+<body class="ai-page">
+  <a class="skip-link" href="#ai-messages" data-i18n="a11y.skip">Bỏ qua để tới nội dung</a>
+
+  <div class="ai-layout" id="ai-layout">
+    <aside class="ai-list" id="ai-list" aria-label="Lịch sử hội thoại" data-i18n-aria="ai.listLabel">
+      <div class="ai-list__head">
+        <a class="ai-brand" href="index.html" aria-label="Đám Này — Trang chủ" data-i18n-aria="landing.nav.home">
+          <img class="ai-brand__mark" src="logo/mark.svg" alt="" width="26" height="26" data-brand-mark>
+          <span class="ai-brand__text">
+            <strong data-brand-name>Đám Này</strong>
+            <span>AI · CORE SIM</span>
+          </span>
+        </a>
+        <button class="icon-btn ai-list__close" type="button" data-ai="close-list" aria-label="Đóng lịch sử" data-i18n-aria="ai.closeHistory">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <button class="ai-new" type="button" data-ai="new">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-i18n="ai.newChat">Cuộc trò chuyện mới</span>
+      </button>
+
+      <div class="ai-search">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="m15.8 15.8 4.4 4.4"/></svg>
+        <input id="ai-history-search" type="search" autocomplete="off" spellcheck="false" placeholder="Tìm trong lịch sử..." data-i18n-placeholder="ai.searchHistory" aria-label="Tìm hội thoại" data-i18n-aria="ai.searchLabel">
+      </div>
+
+      <nav class="ai-history" id="ai-history" aria-label="Lịch sử hội thoại" data-i18n-aria="ai.listLabel"></nav>
+
+      <div class="ai-list__foot">
+        <p class="ai-list__note"><span class="ai-dot" aria-hidden="true"></span><span data-i18n="ai.side.note">Lịch sử chỉ nằm trên thiết bị này.</span></p>
+        <nav class="ai-list__nav" aria-label="Điều hướng" data-i18n-aria="landing.footer.nav">
+          <a href="index.html">
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M4 10h16M10 4v16"/><circle cx="10" cy="10" r="1.25" fill="currentColor" stroke="none"/><path d="M13 14.5h4M13 17h2.5"/></svg>
+            <span data-i18n="ai.nav.home">Trang chủ</span>
+          </a>
+          <a href="dashboard.html">
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><circle cx="16.5" cy="16.5" r="2.4"/></svg>
+            <span data-i18n="ai.nav.dashboard">Dashboard</span>
+          </a>
+          <a href="dashboard.html#/ai/tools">
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+            <span data-i18n="ai.nav.studio">Xưởng ảnh &amp; video</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <button class="ai-backdrop" type="button" data-ai="close-list" tabindex="-1" aria-hidden="true" aria-label="Đóng lịch sử" data-i18n-aria="ai.closeHistory"></button>
+
+    <div class="ai-main">
+      <header class="ai-topbar">
+        <button class="ai-history-toggle" type="button" data-ai="toggle-list" aria-expanded="false" aria-controls="ai-list" aria-label="Mở lịch sử" data-i18n-aria="ai.openHistory">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.8"/><path d="M9 4.5v15M11.8 9h6.2M11.8 12.5h4.4"/></svg>
+        </button>
+        <div class="ai-topbar__title">
+          <h1 class="ai-chat__title" id="ai-chat-title">Cuộc trò chuyện mới</h1>
+          <p class="ai-topbar__sub">
+            <span class="ai-dot" aria-hidden="true"></span>
+            <span data-i18n="ai.model.note">Model mô phỏng · chưa gọi API</span>
+          </p>
+        </div>
+        <div class="ai-topbar__actions">
+          <div class="ai-model" id="ai-model">
+            <button class="ai-model__btn" id="ai-model-btn" type="button" data-ai="model-toggle" aria-haspopup="listbox" aria-expanded="false" aria-controls="ai-model-menu" aria-label="Chọn model" data-i18n-aria="ai.model.listLabel">
+              <span class="ai-dot ai-dot--accent" aria-hidden="true"></span>
+              <span class="ai-model__name" id="ai-model-name">Core Sim</span>
+              <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="ai-menu ai-model__menu" id="ai-model-menu" role="listbox" aria-label="Chọn model" data-i18n-aria="ai.model.listLabel" hidden></div>
+          </div>
+          <a class="icon-btn ai-topbar__link" href="dashboard.html" aria-label="Dashboard" data-i18n-aria="ai.nav.dashboard" title="Dashboard" data-i18n-title="ai.nav.dashboard">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><circle cx="16.5" cy="16.5" r="2.4"/></svg>
+          </a>
+          <div class="lang-switch" role="group" aria-label="Ngôn ngữ" data-i18n-aria="language.select">
+            <button type="button" data-lang="vi" aria-pressed="true">VI</button>
+            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="notice notice--sim ai-notice">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".95" fill="currentColor" stroke="none"/></svg>
+        <p data-i18n="ai.banner">Bản mô phỏng cục bộ — câu trả lời được tạo bằng quy tắc so khớp từ khoá, không phải AI thật.</p>
+      </div>
+
+      <main class="ai-chat" id="ai-main">
+        <div class="ai-messages" id="ai-messages" role="log" aria-live="polite" aria-label="Hội thoại" data-i18n-aria="ai.conversations" tabindex="-1"></div>
+      </main>
+
+      <div class="ai-composer-wrap">
+        <form class="ai-composer" id="ai-form" novalidate>
+          <div class="ai-attachments" id="ai-attachments" hidden></div>
+          <label class="sr-only" for="ai-input" data-i18n="ai.inputLabel">Tin nhắn</label>
+          <textarea id="ai-input" rows="2" maxlength="1000" placeholder="Nhắn cho Đám Này AI..." data-i18n-placeholder="ai.placeholder" aria-label="Tin nhắn" data-i18n-aria="ai.inputLabel"></textarea>
+          <div class="ai-composer__bar">
+            <div class="ai-composer__tools">
+              <button class="ai-tool" type="button" data-ai="attach" aria-label="Đính kèm tệp" data-i18n-aria="ai.attach" title="Đính kèm tệp" data-i18n-title="ai.attach">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 7.6 8.4 14.4a2.8 2.8 0 0 0 4 4l7.2-7.2a4.8 4.8 0 0 0-6.8-6.8L5.6 11.6a6.8 6.8 0 0 0 9.6 9.6l5.3-5.3"/></svg>
+              </button>
+              <input id="ai-file" type="file" multiple accept=".txt,.md,.markdown,.json,.csv,.log,.js,.mjs,.cjs,.ts,.css,.html,.htm,.xml,.yml,.yaml,.svg,image/*" hidden>
+              <div class="ai-tools-wrap">
+                <button class="ai-tool ai-tool--wide" type="button" data-ai="tools-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="ai-tools-menu" aria-label="Công cụ soạn tin" data-i18n-aria="ai.toolsLabel">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                  <span data-i18n="ai.tools">Công cụ</span>
+                </button>
+                <div class="ai-menu ai-tools-menu" id="ai-tools-menu" role="menu" hidden>
+                  <button type="button" role="menuitem" data-ai="ideas">
+                    <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c.6 4.7 2.4 6.5 7.1 7.1-4.7.6-6.5 2.4-7.1 7.1-.6-4.7-2.4-6.5-7.1-7.1 4.7-.6 6.5-2.4 7.1-7.1Z"/><path d="M18.4 16.2v2.8M17 17.6h2.8"/></svg>
+                    <span data-i18n="ai.tool.ideas">Gợi ý câu hỏi</span>
+                  </button>
+                  <button type="button" role="menuitem" data-ai="export">
+                    <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19h15"/></svg>
+                    <span data-i18n="ai.tool.export">Xuất hội thoại (.md)</span>
+                  </button>
+                  <a role="menuitem" href="dashboard.html#/ai/tools">
+                    <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                    <span data-i18n="ai.tool.studio">Mở Xưởng ảnh &amp; video</span>
+                  </a>
+                </div>
+              </div>
+              <span class="ai-composer__hint" data-i18n="ai.enterHint">Enter để gửi · Shift+Enter để xuống dòng</span>
+            </div>
+            <div class="ai-composer__send">
+              <button class="ai-send ai-send--stop" type="button" data-ai="stop" hidden>
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.4" fill="currentColor" stroke="none"/></svg>
+                <span data-i18n="ai.stop">Dừng</span>
+              </button>
+              <button class="ai-send" id="ai-send" type="submit" disabled>
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                <span data-i18n="ai.send">Gửi</span>
+              </button>
+            </div>
+          </div>
+        </form>
+        <p class="ai-disclaimer">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 7.6 8.4 14.4a2.8 2.8 0 0 0 4 4l7.2-7.2a4.8 4.8 0 0 0-6.8-6.8L5.6 11.6a6.8 6.8 0 0 0 9.6 9.6l5.3-5.3"/></svg>
+          <span data-i18n="ai.attachHint">Tệp chỉ được ghi tên trong hội thoại mô phỏng — không tải lên máy chủ.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript">Trang này cần JavaScript để hiển thị bản mẫu tương tác.</p></noscript>
+</body>
+</html>

@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "Đám Này",
   "short_name": "Đám Này",
   "description": "Hệ sinh thái công nghệ độc lập: game, AI, cộng đồng, dự án và cập nhật.",
@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a0e14",
-  "theme_color": "#0a0e14",
+  "background_color": "#050607",
+  "theme_color": "#050607",
   "icons": [
     { "src": "logo/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "logo/icon-512.png", "sizes": "512x512", "type": "image/png" },

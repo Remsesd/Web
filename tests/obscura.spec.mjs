@@ -58,10 +58,13 @@ test('dashboard home: shell, catalog, ecosystem overview and real CTA click', as
   await expect(page.locator('h1')).toContainText('Game, AI, cộng đồng');
   await expect(page.locator('.snapshot__row')).toHaveCount(5);
   await expect(page.locator('.feature-grid .module')).toHaveCount(5);
+  await expect(page.locator('.quick-launch .quick-card')).toHaveCount(3);
+  await expect(page.locator('.quick-launch .quick-card[href="ai.html"]')).toBeVisible();
 
   for (const area of ['games', 'ai', 'community', 'projects', 'updates']) {
     await expect(page.locator(`.module--${area}`)).toBeVisible();
   }
+  await expect(page.locator('.feature-grid .module--ai a[href="ai.html"]')).toBeVisible();
   await expect(page.locator('.game-preview__tile')).toHaveCount(8);
   await expect(page.locator('.mini-media__row')).toHaveCount(3);
   await expect(page.locator('#catalog-nav .catalog-group')).toHaveCount(2);
@@ -96,7 +99,8 @@ test('language: VI → EN translates UI and replies, persists after reload', asy
   await expect(page.locator('.topbar__context')).toContainText('Overview');
 
   // AI mock replies are re-rendered in the selected language.
-  await page.goto('/dashboard.html#/ai');
+  await page.goto('/ai.html');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.locator('.suggestion').first().click();
   await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble')).toHaveCount(1);
   await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble').first()).toContainText('Đám Này is an independent technology ecosystem');
@@ -345,7 +349,7 @@ test('upload simulation: file validation, metadata, progress, preview never publ
 
 test('AI mock chat: suggestions, typing, rules, copy, history, tools, persistence', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto('/dashboard.html#/ai');
+  await page.goto('/ai.html');
   await expect(page.locator('.notice--sim')).toContainText('không phải AI thật');
   await expect(page.locator('.ai-empty')).toBeVisible();
   await expect(page.locator('.ai-list__empty')).toBeVisible();
@@ -405,6 +409,221 @@ test('AI mock chat: suggestions, typing, rules, copy, history, tools, persistenc
   await expect(page.locator('#studio-models')).toBeHidden();
   await expect(page.locator('#studio-image-submit')).toBeDisabled();
   await expect(page.locator('#studio-video-submit')).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test('AI page workspace: hub launcher, model picker, attachments, markdown code copy, sidebar search/pin/rename/delete/export', async ({ page }) => {
+  const errors = watchErrors(page);
+
+  // Dashboard exposes the dedicated page from quick-launch, the AI module and the #/ai hub.
+  await page.goto('/dashboard.html');
+  await expect(page.locator('.quick-launch .quick-card[href="ai.html"]')).toBeVisible();
+  await expect(page.locator('.feature-grid .module--ai a[href="ai.html"]')).toBeVisible();
+  await page.goto('/dashboard.html#/ai');
+  await expect(page.locator('#view h1')).toHaveText('AI');
+  await expect(page.locator('.ai-hub a[href="ai.html"]').first()).toBeVisible();
+  await expect(page.locator('.ai-hub a[href="#/ai/tools"]')).toBeVisible();
+  await expect(page.locator('#ai-input')).toHaveCount(0);
+
+  await page.goto('/ai.html');
+  await expect(page.locator('.notice--sim')).toContainText('không phải AI thật');
+  await expect(page.locator('.ai-empty')).toBeVisible();
+  await expect(page.locator('.ai-list__empty')).toBeVisible();
+
+  // First conversation from a suggestion.
+  await page.locator('.suggestion').nth(0).click();
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble')).toHaveCount(1);
+  await expect(page.locator('.ai-conv')).toHaveCount(1);
+  await expect(page.locator('#ai-chat-title')).toHaveText('Đám Này là gì?');
+
+  // Model picker (simulated) persists its selection.
+  await jsClick(page.locator('[data-ai="model-toggle"]'));
+  await expect(page.locator('#ai-model-menu')).toBeVisible();
+  await expect(page.locator('.ai-model-option')).toHaveCount(3);
+  await jsClick(page.locator('[data-model-id="core-think"]'));
+  await expect(page.locator('#ai-model-name')).toHaveText('Core Think');
+  await expect(page.locator('#ai-model-menu')).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem('damnay:ai:model'))).toBe('core-think');
+  await jsClick(page.locator('[data-ai="model-toggle"]'));
+  await jsClick(page.locator('[data-model-id="core-sim"]'));
+  await expect(page.locator('#ai-model-name')).toHaveText('Core Sim');
+
+  // Rule `ai` reply renders a code block with a working copy button.
+  await page.locator('#ai-input').fill('Bản mẫu AI này hoạt động thế nào?');
+  await page.locator('#ai-send').click();
+  await expect(page.locator('.md-code')).toBeVisible({ timeout: 6000 });
+  await expect(page.locator('.md-code pre code')).toContainText('async function send');
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble')).toHaveCount(2);
+  await page.locator('.md-code__copy').click();
+  await expect(page.locator('#toast')).toBeVisible();
+  await expect(page.locator('#toast')).toContainText(/Đã sao chép code|Không thể sao chép/);
+
+  // New conversation without saving an empty thread.
+  await jsClick(page.locator('[data-ai="new"]'));
+  await expect(page.locator('.ai-empty')).toBeVisible();
+  await expect(page.locator('.ai-conv')).toHaveCount(1);
+
+  // Attachment chips: accepted, removable, attached to the next message (name only).
+  await chooseFile(page, '#ai-file', { name: 'notes.txt', type: 'text/plain', size: 2048 });
+  await expect(page.locator('#toast')).toContainText('Đã đính kèm notes.txt');
+  await expect(page.locator('#ai-attachments .ai-attachment')).toHaveCount(1);
+  await expect(page.locator('#ai-attachments .ai-attachment__name')).toHaveText('notes.txt');
+  await expect(page.locator('#ai-attachments .ai-attachment__size')).toHaveText('2 KB');
+  await page.locator('[data-remove-file="0"]').click();
+  await expect(page.locator('#ai-attachments')).toBeHidden();
+  await chooseFile(page, '#ai-file', { name: 'notes.txt', type: 'text/plain', size: 2048 });
+  await expect(page.locator('#ai-attachments .ai-attachment')).toHaveCount(1);
+
+  await page.locator('#ai-input').fill('Xem giúp tôi');
+  await page.locator('#ai-send').click();
+  await expect(page.locator('.msg--user .msg__bubble')).toHaveText('Xem giúp tôi');
+  await expect(page.locator('.msg__file')).toContainText('notes.txt');
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble')).toHaveCount(1, { timeout: 5000 });
+  await expect(page.locator('.ai-conv')).toHaveCount(2);
+
+  // History search filters by title and reply text.
+  await page.locator('#ai-history-search').fill('zzzz');
+  await expect(page.locator('.ai-conv')).toHaveCount(0);
+  await expect(page.locator('.ai-list__empty')).toContainText('Không tìm thấy hội thoại nào');
+  await page.locator('#ai-history-search').fill('');
+  await expect(page.locator('.ai-conv')).toHaveCount(2);
+
+  // Pin, rename inline, delete with inline confirmation.
+  const firstItem = page.locator('.ai-conv-item', { hasText: 'Đám Này là gì?' });
+  await jsClick(firstItem.locator('.ai-conv__menu-btn'));
+  await expect(page.locator('.ai-conv__menu')).toBeVisible();
+  await jsClick(page.locator('.ai-conv-item.is-menu-open [data-conv-act="pin"]'));
+  await expect(page.locator('.ai-conv-item.is-pinned')).toHaveCount(1);
+  await expect(page.locator('.ai-history__label').first()).toHaveText('Đã ghim');
+  await expect(page.locator('.ai-conv-item.is-pinned .ai-conv__title')).toHaveText('Đám Này là gì?');
+  await expect(page.locator('#toast')).toContainText('Đã ghim hội thoại');
+
+  const secondItem = page.locator('.ai-conv-item', { hasText: 'Xem giúp tôi' });
+  await jsClick(secondItem.locator('.ai-conv__menu-btn'));
+  await jsClick(page.locator('.ai-conv-item.is-menu-open [data-conv-act="rename"]'));
+  const renameForm = page.locator('.ai-conv__rename');
+  await expect(renameForm).toBeVisible();
+  await renameForm.locator('input').fill('Ghi chú cá nhân');
+  await jsClick(renameForm.locator('button[type="submit"]'));
+  await expect(page.locator('.ai-conv__title', { hasText: 'Ghi chú cá nhân' })).toBeVisible();
+  await expect(page.locator('#ai-chat-title')).toHaveText('Ghi chú cá nhân');
+  await expect(page.locator('#toast')).toContainText('Đã đổi tên hội thoại');
+
+  const renamed = page.locator('.ai-conv-item', { hasText: 'Ghi chú cá nhân' });
+  await jsClick(renamed.locator('.ai-conv__menu-btn'));
+  await jsClick(page.locator('.ai-conv-item.is-menu-open [data-conv-act="delete"]'));
+  await expect(page.locator('.ai-confirm')).toBeVisible();
+  await expect(page.locator('.ai-conv')).toHaveCount(2);
+  await jsClick(page.locator('[data-conv-act="delete-no"]'));
+  await expect(page.locator('.ai-confirm')).toHaveCount(0);
+  await expect(page.locator('.ai-conv')).toHaveCount(2);
+
+  await jsClick(renamed.locator('.ai-conv__menu-btn'));
+  await jsClick(page.locator('.ai-conv-item.is-menu-open [data-conv-act="delete"]'));
+  await jsClick(page.locator('[data-conv-act="delete-yes"]'));
+  await expect(page.locator('.ai-conv')).toHaveCount(1);
+  await expect(page.locator('#toast')).toContainText('Đã xoá hội thoại');
+  await expect(page.locator('#ai-chat-title')).toHaveText('Đám Này là gì?');
+
+  // Export from the conversation menu.
+  await jsClick(page.locator('.ai-conv-item .ai-conv__menu-btn'));
+  await jsClick(page.locator('.ai-conv-item.is-menu-open [data-conv-act="export"]'));
+  await expect(page.locator('#toast')).toContainText('Đã xuất hội thoại');
+
+  // Persisted shape stays compatible with the old dashboard format.
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai:v1')));
+  expect(saved.conversations).toHaveLength(1);
+  expect(saved.conversations[0].pinned).toBe(true);
+  expect(saved.conversations[0].messages.map((m) => m.role)).toEqual(['user', 'assistant', 'user', 'assistant']);
+  expect(saved.conversations[0].messages[0].text).toBe('Đám Này là gì?');
+  expect(saved.conversations[0].messages[1].rule).toBe('about');
+  expect(saved.conversations[0].messages[3].rule).toBe('ai');
+  expect(errors).toEqual([]);
+});
+
+test('AI page actions: stop, regenerate, edit-and-resend, language switch and mobile widths', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/ai.html');
+
+  // Stop while the simulated reply is pending, then regenerate.
+  await page.locator('#ai-input').fill('Xin chào');
+  await page.locator('#ai-send').click();
+  await expect(page.locator('.msg--user .msg__bubble')).toHaveText('Xin chào');
+  await expect(page.locator('.msg--typing')).toBeVisible();
+  await page.locator('[data-ai="stop"]').click();
+  await expect(page.locator('.msg--typing')).toHaveCount(0);
+  await expect(page.locator('.msg--bot')).toHaveCount(0);
+  await expect(page.locator('#toast')).toContainText('Đã dừng phản hồi');
+  let saved = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai:v1')));
+  expect(saved.conversations[0].messages).toHaveLength(1);
+
+  await page.locator('.ai-retry [data-msg-act="regenerate"]').click();
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble')).toHaveCount(1, { timeout: 5000 });
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble').first()).toContainText('Xin chào!');
+  saved = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai:v1')));
+  expect(saved.conversations[0].messages).toHaveLength(2);
+
+  // Edit the user message, truncate the rest and resend.
+  await page.locator('.msg--user [data-msg-act="edit"]').click();
+  const editForm = page.locator('.msg__edit');
+  await expect(editForm).toBeVisible();
+  await expect(editForm.locator('textarea')).toHaveValue('Xin chào');
+  await editForm.locator('textarea').fill('Có những dự án nào?');
+  await jsClick(editForm.locator('button[type="submit"]'));
+  await expect(page.locator('.msg--user .msg__bubble')).toHaveText('Có những dự án nào?');
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble')).toHaveCount(1, { timeout: 5000 });
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble').first()).toContainText('CoreVault');
+  await expect(page.locator('.md-table-wrap table')).toBeVisible();
+  await expect(page.locator('.md-table-wrap')).toContainText('Nền tảng Đám Này');
+
+  // Regenerate the last answer from the rendered message toolbar.
+  await page.locator('.msg--bot [data-msg-act="regenerate"]').click();
+  await expect(page.locator('.msg--typing')).toBeVisible();
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble')).toHaveCount(1, { timeout: 5000 });
+  saved = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai:v1')));
+  expect(saved.conversations[0].messages).toHaveLength(2);
+  expect(saved.conversations[0].messages[1].rule).toBe('projects');
+
+  // Language switch re-renders the reply but leaves the user's message intact.
+  await jsClick(page.locator('.lang-switch button[data-lang="en"]'));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.msg--user .msg__bubble')).toHaveText('Có những dự án nào?');
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble').first()).toContainText('Two projects are recorded');
+  await expect(page.locator('#ai-chat-title')).toHaveText('Có những dự án nào?');
+  await expect(page.locator('.notice--sim')).toContainText('not a real AI model');
+  await jsClick(page.locator('.lang-switch button[data-lang="vi"]'));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble').first()).toContainText('Hai dự án được ghi nhận');
+
+  // Mobile widths: no page or message-column overflow, topbar stays inside the viewport.
+  for (const width of [320, 360, 375, 390]) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.waitForTimeout(80);
+    const layout = await page.evaluate(() => {
+      const doc = document.documentElement;
+      const messages = document.getElementById('ai-messages');
+      const bar = document.querySelector('.ai-topbar').getBoundingClientRect();
+      return {
+        docOverflow: doc.scrollWidth - window.innerWidth,
+        msgOverflow: messages.scrollWidth - messages.clientWidth,
+        barRight: bar.right,
+        barLeft: bar.left,
+      };
+    });
+    expect(layout.docOverflow, `document overflow at ${width}`).toBeLessThanOrEqual(1);
+    expect(layout.msgOverflow, `message overflow at ${width}`).toBeLessThanOrEqual(1);
+    expect(layout.barLeft).toBeGreaterThanOrEqual(-0.5);
+    expect(layout.barRight).toBeLessThanOrEqual(width + 0.5);
+    if (width === 390) {
+      await jsClick(page.locator('[data-ai="model-toggle"]'));
+      await expect(page.locator('#ai-model-menu')).toBeVisible();
+      const menuBox = await page.locator('#ai-model-menu').boundingBox();
+      expect(menuBox.x).toBeGreaterThanOrEqual(0);
+      expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(width + 1);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#ai-model-menu')).toBeHidden();
+    }
+  }
   expect(errors).toEqual([]);
 });
 
@@ -944,7 +1163,7 @@ test('reset demo data: clears local keys, restores seeds, keeps language', async
 
   await page.goto('/dashboard.html#/community');
   await expect(page.locator('.post-card')).toHaveCount(4);
-  await page.goto('/dashboard.html#/ai');
+  await page.goto('/ai.html');
   await expect(page.locator('.ai-empty')).toBeVisible();
 });
 
@@ -963,7 +1182,7 @@ test('malformed localStorage is handled without crashing the prototype', async (
   await page.goto('/dashboard.html#/community');
   await expect(page.locator('.post-card')).toHaveCount(4);
 
-  await page.goto('/dashboard.html#/ai');
+  await page.goto('/ai.html');
   await expect(page.locator('.ai-empty')).toBeVisible();
   await expect(page.locator('.ai-conv')).toHaveCount(0);
 
@@ -1064,15 +1283,15 @@ test('mobile: catalog drawer, area tabs strip, AI drawer, game fit, no horizonta
   expect(boardBox.x).toBeGreaterThanOrEqual(0);
   expect(boardBox.x + boardBox.width).toBeLessThanOrEqual(391);
 
-  await page.goto('/dashboard.html#/ai');
+  await page.goto('/ai.html');
   await expect(page.locator('.ai-history-toggle')).toBeVisible();
-  await page.locator('.ai-history-toggle').click();
+  await jsClick(page.locator('.ai-history-toggle'));
   await expect(page.locator('#ai-layout')).toHaveClass(/is-list-open/);
   await expect(page.locator('.ai-history-toggle')).toHaveAttribute('aria-expanded', 'true');
   await page.waitForTimeout(350);
   const listBox = await page.locator('#ai-list').boundingBox();
   expect(listBox.x).toBeGreaterThanOrEqual(-1);
-  await page.locator('.ai-list__close').click();
+  await jsClick(page.locator('.ai-list__close'));
   await expect(page.locator('#ai-layout')).not.toHaveClass(/is-list-open/);
 
   await page.goto('/dashboard.html#/community');
@@ -1136,6 +1355,11 @@ test('assets & console: all routes load with no errors, failed requests or CSP v
     const text = await page.locator('#view').innerText();
     expect(text.trim().length).toBeGreaterThan(20);
   }
+  await page.goto('/ai.html');
+  await expect(page.locator('#ai-layout')).toBeVisible();
+  await expect(page.locator('#ai-messages')).toBeVisible();
+  await expect(page.locator('.notice--sim')).toBeVisible();
+  expect((await page.locator('#ai-layout').innerText()).trim().length).toBeGreaterThan(20);
   expect(errors).toEqual([]);
   expect(failed).toEqual([]);
 
@@ -1144,10 +1368,11 @@ test('assets & console: all routes load with no errors, failed requests or CSP v
     return res.json();
   });
   expect(manifest.name).toBe('Đám Này');
-  expect(manifest.theme_color).toBe('#0a0e14');
+  expect(manifest.theme_color).toBe('#050607');
+  expect(manifest.background_color).toBe('#050607');
   expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
   const assets = await page.evaluate(async () => {
-    const urls = ['logo/mark.svg', 'logo/icon-192.png', 'logo/icon-512.png', 'brand.js', 'i18n.js', 'data.js', 'game.js', 'media.js', 'app.js', 'landing.js', 'dashboard.html', 'media/samples/meme-1.svg', 'media/samples/meme-2.svg', 'media/samples/meme-3.svg', 'media/samples/chime.wav'];
+    const urls = ['logo/mark.svg', 'logo/icon-192.png', 'logo/icon-512.png', 'brand.js', 'i18n.js', 'data.js', 'game.js', 'media.js', 'app.js', 'landing.js', 'icons.js', 'ai.js', 'ai.html', 'ai.css', 'dashboard.html', 'index.html', 'media/samples/meme-1.svg', 'media/samples/meme-2.svg', 'media/samples/meme-3.svg', 'media/samples/chime.wav'];
     const out = {};
     for (const u of urls) {
       const r = await fetch(u);
@@ -1179,7 +1404,7 @@ test('landing: public home hero, split groups, menus, language and Dashboard ent
   expect(hrefs).toEqual([
     'dashboard.html#/projects',
     'dashboard.html#/games',
-    'dashboard.html#/ai',
+    'ai.html',
     'dashboard.html#/updates',
     'dashboard.html#/community',
     'dashboard.html#/memes',
@@ -1425,15 +1650,20 @@ test('media: video empty state, upload card and invalid type', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test('theme: ocean palette, no lime leftovers, static-only pages', async ({ page }) => {
+test('theme: black-first palette, brand accent, no inline styles, static-only pages', async ({ page }) => {
   await page.goto('/');
   const css = await page.evaluate(async () => (await fetch('main.css')).text());
   expect(css).not.toMatch(/#c6f36a/i);
   expect(css).not.toMatch(/198,\s*243,\s*106/);
   expect(css).toContain('--brand: #4d9fff');
-  expect(css).toContain('--bg: #0a0e14');
-  expect(css).toContain('--surface: #111823');
-  expect(css).toContain('--line: #1f2a3a');
+  expect(css).toContain('--bg: #050607');
+  expect(css).toContain('--surface: #0f1216');
+  expect(css).toContain('--line: #1b2027');
+
+  const aiCss = await page.evaluate(async () => (await fetch('ai.css')).text());
+  expect(aiCss).not.toContain('--brand: #');
+  expect(aiCss).toContain('var(--brand)');
+  expect(aiCss).toContain('@media (prefers-reduced-motion: reduce)');
 
   const headers = await page.evaluate(async () => (await fetch('_headers')).text());
   expect(headers).toContain("connect-src 'self' https:");
@@ -1441,9 +1671,11 @@ test('theme: ocean palette, no lime leftovers, static-only pages', async ({ page
   expect(headers).toContain("media-src 'self' blob: https:");
   expect(headers).toContain("script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net");
   expect(headers).not.toContain("unsafe-eval");
+  expect(headers).toContain("style-src 'self'");
+  expect(headers).not.toContain("unsafe-inline");
   expect(headers).toContain("base-uri 'self'");
 
-  for (const path of ['/', '/dashboard.html']) {
+  for (const path of ['/', '/dashboard.html', '/ai.html']) {
     await page.goto(path);
     const inlineCount = await page.evaluate(
       () =>
@@ -1451,7 +1683,7 @@ test('theme: ocean palette, no lime leftovers, static-only pages', async ({ page
         Array.from(document.querySelectorAll('style')).length +
         Array.from(document.querySelectorAll('[style]')).length
     );
-    expect(inlineCount).toBe(0);
+    expect(inlineCount, `inline assets on ${path}`).toBe(0);
     await expect(page.locator('link[href="logo/mark.svg"]')).toHaveCount(1);
 
     // Libraries ship from pinned CDN URLs (no vendor/ folder) with SRI.
@@ -1464,12 +1696,14 @@ test('theme: ocean palette, no lime leftovers, static-only pages', async ({ page
           crossorigin: s.getAttribute('crossorigin')
         }))
     );
-    expect(cdn.length).toBeGreaterThan(0);
     cdn.forEach((s) => {
       expect(s.src).toMatch(/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//);
       expect(s.integrity).toMatch(/^sha384-/);
       expect(s.crossorigin).toBe('anonymous');
     });
+
+    if (path === '/ai.html') continue;
+    expect(cdn.length).toBeGreaterThan(0);
     const libs = await page.evaluate(
       (p) =>
         p === '/'
@@ -1612,6 +1846,10 @@ test('particle network: ambient mesh, cursor hub, static under reduced motion, n
     expect(after.links).toBeGreaterThan(10);
 
     // The canvas never sits on top of content for hit testing.
+    // Scroll the first card into view first — the richer landing pushes it below the fold.
+    await page.evaluate(() => {
+      document.querySelector('.lp-card').scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
     const hit = await page.evaluate(() => {
       const card = document.querySelector('.lp-card');
       const r = card.getBoundingClientRect();

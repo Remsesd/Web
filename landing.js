@@ -92,7 +92,7 @@
      style attributes). Skipped entirely for reduced-motion users. */
   function setupReveal() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const targets = $$(".lp-hero__copy, .lp-now, .lp-group__head, .lp-about__copy, .lp-facts, .lp-contact > div, .lp-cards .lp-card");
+    const targets = $$(".lp-hero__copy, .lp-now, .lp-stats, .lp-ai-show__copy, .lp-ai-show__mock, .lp-group__head, .lp-stack__head, .lp-stack__item, .lp-about__copy, .lp-facts, .lp-contact > div, .lp-cards .lp-card, .lp-group__note");
     if (!targets.length) return;
 
     const fold = window.innerHeight || document.documentElement.clientHeight || 720;

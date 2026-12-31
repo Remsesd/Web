@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Black Tech — nền đen, AI xám than tối giản · Đám Này</title>
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <p class="eyebrow">docs / proposals / black-tech</p>
+        <h1>“Black Tech” — nền đen tối giản, AI xám than <code>#242424</code></h1>
+        <p class="lead">
+          Đã áp dụng vào production: landing + dashboard nền đen tuyền (<code>#050607</code>,
+          accent <code>#4d9fff</code>) và trang AI riêng <code>ai.html</code> chuyển sang giao diện
+          <strong>xám than đơn sắc</strong> lấy đúng màu chủ đạo từ ảnh tham chiếu, phẳng, bo góc nhỏ,
+          gần như không còn màu xanh. Bằng chứng chụp trực tiếp từ trang thật bằng Obscura.
+        </p>
+      </div>
+      <span class="status status--done">ĐÃ ÁP DỤNG</span>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><strong>#242424</strong><span>màu AI lấy từ ảnh tham chiếu (100% pixel)</span></div>
+      <div class="stat"><strong>4–8px</strong><span>bo góc AI (trước: 9–16px + pill)</span></div>
+      <div class="stat"><strong>0</strong><span>inline style khi tải trang</span></div>
+      <div class="stat"><strong>30/30</strong><span>test Playwright/Obscura pass</span></div>
+    </div>
+
+    <section>
+      <h2><span class="idx">A</span>Bằng chứng trước / sau</h2>
+      <p>
+        Trang AI cũ dùng nền đen pha xanh, nhiều gradient/glow, nút và thẻ bo tròn 10–16px (nhìn “AI slop”).
+        Bản mới phủ nền <code>#242424</code> phẳng toàn màn hình, sidebar <code>#1e1e1e</code>, bề mặt
+        <code>#2b2b2b</code>, hairline <code>#383838</code>; bỏ toàn bộ gradient/glow/backdrop-blur;
+        nút gửi và nút chính chuyển trắng–đen đơn sắc; màu brand chỉ còn ở link Markdown và viền focus bàn phím.
+      </p>
+
+      <figure class="pair">
+        <figcaption class="pair__head">
+          <span>AI workspace · trạng thái trống · desktop 1440×900</span>
+          <a href="after-ai-empty-desktop.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-ai-empty-desktop.png"><img src="before-ai-empty-desktop.png" alt="Trang AI cũ: nền đen pha xanh, bo góc lớn, glow"><span>Trước — nền đen + xanh, bo góc lớn</span></a>
+          <a class="shot shot--after" href="after-ai-empty-desktop.png"><img src="after-ai-empty-desktop.png" alt="Trang AI mới: xám than đơn sắc, phẳng, bo góc nhỏ"><span>Sau — xám than #242424, phẳng, góc sắc</span></a>
+        </div>
+      </figure>
+
+      <figure class="pair">
+        <figcaption class="pair__head">
+          <span>AI workspace · hội thoại + bảng Markdown · desktop 1440×900</span>
+          <a href="after-ai-chat-desktop.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-ai-chat-desktop.png"><img src="before-ai-chat-desktop.png" alt="Hội thoại AI trước thay đổi"><span>Trước</span></a>
+          <a class="shot shot--after" href="after-ai-chat-desktop.png"><img src="after-ai-chat-desktop.png" alt="Hội thoại AI sau thay đổi"><span>Sau</span></a>
+        </div>
+      </figure>
+
+      <figure class="pair pair--mobile">
+        <figcaption class="pair__head">
+          <span>AI workspace · mobile 390×844</span>
+          <a href="after-ai-empty-mobile.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-ai-empty-mobile.png"><img src="before-ai-empty-mobile.png" alt="AI mobile trước thay đổi"><span>Trước</span></a>
+          <a class="shot shot--after" href="after-ai-empty-mobile.png"><img src="after-ai-empty-mobile.png" alt="AI mobile sau thay đổi"><span>Sau</span></a>
+        </div>
+      </figure>
+
+      <figure class="pair pair--mobile">
+        <figcaption class="pair__head">
+          <span>AI workspace · sidebar drawer mobile 390×844</span>
+          <a href="after-ai-sidebar-mobile.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-ai-sidebar-mobile.png"><img src="before-ai-sidebar-mobile.png" alt="Sidebar AI mobile trước thay đổi"><span>Trước</span></a>
+          <a class="shot shot--after" href="after-ai-sidebar-mobile.png"><img src="after-ai-sidebar-mobile.png" alt="Sidebar AI mobile sau thay đổi"><span>Sau</span></a>
+        </div>
+      </figure>
+
+      <figure class="pair">
+        <figcaption class="pair__head">
+          <span>Landing · desktop 1440×900 (nền đen, accent #4d9fff)</span>
+          <a href="after-landing-desktop.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-landing-desktop.png"><img src="before-landing-desktop.png" alt="Landing trước thay đổi"><span>Trước</span></a>
+          <a class="shot shot--after" href="after-landing-desktop.png"><img src="after-landing-desktop.png" alt="Landing sau thay đổi"><span>Sau</span></a>
+        </div>
+      </figure>
+
+      <figure class="pair pair--mobile">
+        <figcaption class="pair__head">
+          <span>Landing · mobile 390×844</span>
+          <a href="after-landing-mobile.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-landing-mobile.png"><img src="before-landing-mobile.png" alt="Landing mobile trước thay đổi"><span>Trước</span></a>
+          <a class="shot shot--after" href="after-landing-mobile.png"><img src="after-landing-mobile.png" alt="Landing mobile sau thay đổi"><span>Sau</span></a>
+        </div>
+      </figure>
+
+      <figure class="pair">
+        <figcaption class="pair__head">
+          <span>Dashboard · tổng quan · desktop 1440×900</span>
+          <a href="after-dashboard-desktop.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-dashboard-desktop.png"><img src="before-dashboard-desktop.png" alt="Dashboard trước thay đổi"><span>Trước</span></a>
+          <a class="shot shot--after" href="after-dashboard-desktop.png"><img src="after-dashboard-desktop.png" alt="Dashboard sau thay đổi"><span>Sau</span></a>
+        </div>
+      </figure>
+
+      <figure class="pair">
+        <figcaption class="pair__head">
+          <span>Dashboard #/ai · chat nhúng cũ → hub dẫn sang ai.html</span>
+          <a href="after-dashboard-ai-old.png">Mở ảnh sau ↗</a>
+        </figcaption>
+        <div class="pair__grid">
+          <a class="shot shot--before" href="before-dashboard-ai-old.png"><img src="before-dashboard-ai-old.png" alt="Dashboard AI cũ"><span>Trước — chat nhúng</span></a>
+          <a class="shot shot--after" href="after-dashboard-ai-old.png"><img src="after-dashboard-ai-old.png" alt="Dashboard AI hub mới"><span>Sau — hub + Xưởng ảnh/video</span></a>
+        </div>
+      </figure>
+
+      <p>
+        Ảnh khác:
+        <a href="before-landing-full.png">landing toàn trang trước</a> ·
+        <a href="after-landing-full.png">landing toàn trang sau</a> ·
+        <a href="before-landing-320.png">landing 320 trước</a> ·
+        <a href="after-landing-320.png">landing 320 sau</a> ·
+        <a href="before-dashboard-full.png">dashboard toàn trang trước</a> ·
+        <a href="after-dashboard-full.png">dashboard toàn trang sau</a> ·
+        <a href="before-dashboard-mobile.png">dashboard mobile trước</a> ·
+        <a href="after-dashboard-mobile.png">dashboard mobile sau</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="idx">B</span>Màu AI lấy từ ảnh tham chiếu</h2>
+      <p>
+        Ảnh đính kèm (PNG 218×184, RGBA 8-bit) là một ô màu đồng nhất: <strong>100% pixel là <code>#242424</code></strong>
+        (RGB 36, 36, 36). Toàn bộ palette trang AI xoay quanh đúng màu này, không pha xanh:
+      </p>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch__chip" style="background:#242424"></div><div class="swatch__meta"><strong>#242424</strong>nền chính (từ ảnh)</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#1e1e1e"></div><div class="swatch__meta"><strong>#1e1e1e</strong>sidebar</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#2b2b2b"></div><div class="swatch__meta"><strong>#2b2b2b</strong>bề mặt composer/menu</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#333333"></div><div class="swatch__meta"><strong>#333333</strong>bong bóng user / hover</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#383838"></div><div class="swatch__meta"><strong>#383838</strong>hairline</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#f0f0f0"></div><div class="swatch__meta"><strong>#f0f0f0</strong>chữ / nút chính</div></div>
+      </div>
+      <p>
+        Màu brand <code>#4d9fff</code> (site) không còn dùng cho nền/nút/glow ở trang AI; chỉ còn ở
+        link Markdown và viền <code>:focus-visible</code> khi điều hướng bàn phím.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="idx">C</span>Thay đổi chính</h2>
+      <table>
+        <thead>
+          <tr><th>Mã</th><th>Thay đổi</th><th>Chi tiết</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AI-1</td><td>Palette xám than <code>#242424</code></td><td>Nền phẳng <code>#242424</code>; sidebar <code>#1e1e1e</code>; bề mặt <code>#2b2b2b</code>; hairline <code>#383838</code>; khung inset <code>#1a1a1a</code>; chữ <code>#f0f0f0 / #b8b8b8 / #969696</code>; <code>theme-color</code> trang AI = <code>#242424</code>.</td></tr>
+          <tr><td>AI-2</td><td>Bỏ “AI slop”: hết gradient/glow/xanh</td><td>Xoá radial-gradient nền, gradient nút/thẻ, backdrop-blur, box-shadow glow, quầng icon; bong bóng user phẳng viền hairline; nút Gửi trắng–đen đơn sắc; model/radio/badge trung tính.</td></tr>
+          <tr><td>AI-3</td><td>Bo góc nhỏ, sắc gọn</td><td>4–8px (trước 9–16px); bỏ pill <code>999px</code> ở link; icon tile/avatar/menu/code/table 4–6px; composer 8px desktop / 6px mobile.</td></tr>
+          <tr><td>AI-4</td><td>Typography &amp; chi tiết</td><td>Nhãn “Bạn” thừa dưới bong bóng user ẩn đi; nút không còn bẻ dòng (“Công cụ”, “Sao chép câu trả lời”, “Tạo lại”); số/eyebrow mono trung tính; focus ring brand chỉ khi dùng bàn phím.</td></tr>
+          <tr><td>UI-1</td><td>Landing + dashboard mới</td><td>Nền đen <code>#050607</code> token black-first; landing console + SVG map + grid SVG; quick-launch 3 thẻ; AI card/module dẫn ra <code>ai.html</code>; <code>#/ai</code> thành hub; giữ studio <code>#/ai/tools</code>.</td></tr>
+          <tr><td>UI-2</td><td>Trang AI riêng <code>ai.html</code></td><td>Full-screen kiểu Claude: sidebar lịch sử (search/pin/rename/delete/export/xuất .md), model mock Core Sim/Think/Lite, đính kèm tệp, tools menu, stop/regenerate/edit-resend, Markdown + code copy + bảng, drawer mobile, VI/EN.</td></tr>
+          <tr><td>UI-3</td><td>Không nới CSP / không thêm lib</td><td>Giữ static site, <code>style-src 'self'</code>, CDN ghim phiên bản + SRI; <code>[style]</code> = 0; không <code>vendor/</code>.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2><span class="idx">D</span>Kiểm chứng</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Đo đạc</h3>
+          <ul>
+            <li>Màu ảnh tham chiếu: <code>#242424</code> — 160.632/160.632 byte điểm ảnh (100%).</li>
+            <li><code>[style]</code> + <code>&lt;style&gt;</code> + script inline: <code>0</code> trên <code>/</code>, <code>/dashboard.html</code>, <code>/ai.html</code>.</li>
+            <li>Tràn ngang: 0px ở 320/360/375/390px (AI page + landing).</li>
+            <li><code>ai.css</code>: không khai báo <code>--brand: #</code>, không gradient, không backdrop-blur, bán kính lớn nhất 8px.</li>
+            <li>Toàn bộ selectors/localStorage tương thích test cũ được giữ nguyên (<code>damnay:ai:v1</code>, <code>damnay:ai:model</code>, …).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Test</h3>
+          <ul>
+            <li><code>npm run go</code> → 30/30 test Playwright/Obscura pass.</li>
+            <li>Thêm 2 test cho trang AI: workspace (model, đính kèm, code copy, sidebar search/pin/rename/delete/export) và actions (stop/regenerate/edit, VI↔EN, mobile 320–390).</li>
+            <li>Sửa test particle network: cuộn thẻ <code>.lp-card</code> vào viewport trước khi hit-test vì landing mới dài hơn.</li>
+            <li>Theme test khẳng định token black-first, CSP, CDN+SRI, <code>[style]</code>=0.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="idx">E</span>File đã thay đổi</h2>
+      <div class="card">
+        <ul>
+          <li><strong>Trang AI:</strong> <code>ai.html</code>, <code>ai.css</code>, <code>ai.js</code> (mới) — giao diện xám than, logic mô phỏng cục bộ.</li>
+          <li><strong>Site:</strong> <code>index.html</code>, <code>dashboard.html</code>, <code>main.css</code>, <code>app.js</code>, <code>landing.js</code>, <code>data.js</code>, <code>i18n.js</code>, <code>icons.js</code> (mới), <code>manifest.json</code>.</li>
+          <li><strong>Test:</strong> <code>tests/obscura.spec.mjs</code> cập nhật + test mới cho <code>ai.html</code>.</li>
+          <li><strong>Tài liệu:</strong> thư mục <code>docs/proposals/black-tech/</code> (ảnh before/after + trang này + <code>DE-XUAT.md</code>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="foot">Đám Này · Black Tech + AI xám than #242424 · 31/12/2026 · <a href="DE-XUAT.md">DE-XUAT.md</a></p>
+  </div>
+</body>
+</html>

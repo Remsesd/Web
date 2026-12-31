@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0e14">
+  <meta name="theme-color" content="#050607">
   <meta name="description" content="Đám Này — nơi NinhChimTo gom các dự án cá nhân, cập nhật và cộng đồng Discord." data-i18n-content="landing.metaDesc">
   <title>Đám Này | Trang cá nhân của NinhChimTo</title>
   <meta property="og:type" content="website">
@@ -44,7 +44,7 @@
         <div class="lp-menu-wrap">
           <button class="lp-nav__link lp-menu-btn" type="button" aria-expanded="false" aria-controls="info-menu" aria-haspopup="true">
             <span data-i18n="landing.nav.info">Thông tin</span>
-            <svg class="icon icon--sm lp-caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+            <svg class="icon icon--sm lp-caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="lp-menu" id="info-menu" data-lp-menu hidden>
             <a class="lp-menu__item" href="#about">
@@ -67,9 +67,9 @@
       <div class="lp-header__actions">
         <div class="lp-menu-wrap">
           <button class="lp-lang-btn lp-menu-btn" type="button" aria-expanded="false" aria-controls="lang-menu" aria-haspopup="true" aria-label="Ngôn ngữ" data-i18n-aria="landing.lang.label">
-            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5S9.5 5.9 12 3.5Z"/></svg>
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5S9.5 5.9 12 3.5Z"/></svg>
             <span data-lp-lang-code>VI</span>
-            <svg class="icon icon--sm lp-caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+            <svg class="icon icon--sm lp-caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="lp-menu lp-menu--lang" id="lang-menu" role="menu" aria-label="Ngôn ngữ" data-i18n-aria="landing.lang.label" data-lp-menu hidden>
             <button class="lp-menu__item lp-menu__item--btn" type="button" role="menuitemradio" aria-checked="true" data-set-lang="vi">
@@ -84,7 +84,7 @@
         </div>
         <a class="lp-btn lp-btn--primary lp-btn--sm" href="dashboard.html">
           <span data-i18n="landing.dashboard">Dashboard</span>
-          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
     </div>
@@ -92,43 +92,206 @@
 
   <main class="lp-main" id="main" tabindex="-1">
     <section class="lp-hero" aria-labelledby="lp-hero-title">
+      <svg class="lp-hero__grid" aria-hidden="true" focusable="false" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMin slice">
+        <defs>
+          <pattern id="lp-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M48 0H0V48" fill="none" stroke="currentColor" stroke-width="1"/>
+          </pattern>
+          <linearGradient id="lp-grid-fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
+            <stop offset=".72" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <mask id="lp-grid-mask">
+            <rect width="1200" height="640" fill="url(#lp-grid-fade)"/>
+          </mask>
+        </defs>
+        <rect width="1200" height="640" fill="url(#lp-grid)" mask="url(#lp-grid-mask)"/>
+      </svg>
       <div class="lp-hero__copy">
         <p class="lp-boot" aria-hidden="true"><span class="lp-boot__path">~/damnay</span><span class="lp-boot__branch">main</span><span class="lp-boot__cursor"></span></p>
         <h1 id="lp-hero-title" class="lp-hero__title">
           <span class="lp-hero__hello" data-i18n="landing.hero.intro">Chào bạn, đây là</span>
-          <span class="lp-hero__name"><span data-brand-name>Đám Này</span>.</span>
+          <span class="lp-hero__name"><span data-brand-name>Đám Này</span><span class="lp-hero__dot" aria-hidden="true">.</span></span>
         </h1>
         <p class="lp-hero__lead" data-i18n="landing.hero.lead">Nơi mình gom các dự án cá nhân, vài dòng cập nhật và một cộng đồng nhỏ trên Discord. Cứ xem qua, có gì muốn hỏi thì nhắn mình.</p>
         <div class="lp-hero__actions">
-          <a class="lp-btn lp-btn--light" href="#projects">
+          <a class="lp-btn lp-btn--primary" href="#projects">
             <span data-i18n="landing.hero.cta.projects">Xem dự án</span>
-            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
           </a>
-          <a class="lp-btn lp-btn--outline" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
+          <a class="lp-btn lp-btn--outline" href="ai.html">
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.1"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(32 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-32 12 12)"/></svg>
+            <span data-i18n="landing.hero.cta.ai">Mở trợ lý AI</span>
+          </a>
+          <a class="lp-btn lp-btn--ghost" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
             <span data-i18n="landing.hero.cta.discord">Tham gia Discord</span>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
+        <ul class="lp-spec" role="list" aria-label="Thông số kỹ thuật" data-i18n-aria="landing.stats.label">
+          <li>STATIC SITE</li>
+          <li>CDN + SRI</li>
+          <li>VI / EN</li>
+          <li>LOCAL-FIRST</li>
+        </ul>
       </div>
 
-      <aside class="lp-now" aria-labelledby="lp-now-label">
-        <p class="lp-now__label" id="lp-now-label" data-i18n="landing.now.label">Đang làm</p>
-        <div class="lp-now__body">
-          <p class="lp-now__status"><span class="lp-dot" aria-hidden="true"></span><span data-i18n="landing.now.status">Đang phát triển</span></p>
-          <h2 class="lp-now__title">CoreVault</h2>
-          <p class="lp-now__desc" data-i18n="landing.now.desc">Dự án phần mềm cá nhân đang trong quá trình phát triển.</p>
-          <a class="lp-text-link" href="#projects">
-            <span data-i18n="landing.now.link">Xem các dự án</span>
-            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
-          </a>
+      <aside class="lp-visual" aria-labelledby="lp-now-label">
+        <div class="lp-console">
+          <div class="lp-console__bar" aria-hidden="true">
+            <span class="lp-console__dots"><i></i><i></i><i></i></span>
+            <span class="lp-console__title">damnay — overview</span>
+            <span class="lp-console__tag">static</span>
+          </div>
+
+          <div class="lp-now">
+            <p class="lp-now__label" id="lp-now-label" data-i18n="landing.now.label">Đang làm</p>
+            <div class="lp-now__body">
+              <p class="lp-now__status"><span class="lp-dot" aria-hidden="true"></span><span data-i18n="landing.now.status">Đang phát triển</span></p>
+              <h2 class="lp-now__title">CoreVault</h2>
+              <p class="lp-now__desc" data-i18n="landing.now.desc">Dự án phần mềm cá nhân đang trong quá trình phát triển.</p>
+              <a class="lp-text-link" href="#projects">
+                <span data-i18n="landing.now.link">Xem các dự án</span>
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="lp-map" aria-hidden="true">
+            <svg viewBox="0 0 360 160" role="presentation" focusable="false">
+              <path class="lp-map__edge" d="M180 80 66 34M180 80l114-46M180 80 66 128M180 80l114 48"/>
+              <path class="lp-map__edge lp-map__edge--ai" d="M180 80l114-46"/>
+              <circle class="lp-map__node lp-map__node--core" cx="180" cy="80" r="18"/>
+              <circle class="lp-map__core" cx="180" cy="69" r="2.4"/>
+              <text class="lp-map__label lp-map__label--core" x="180" y="84" text-anchor="middle">DN</text>
+              <circle class="lp-map__node" cx="66" cy="34" r="10"/>
+              <circle class="lp-map__pin" cx="66" cy="34" r="2.6"/>
+              <text class="lp-map__label" x="66" y="18" text-anchor="middle">WEB</text>
+              <circle class="lp-map__node lp-map__node--ai" cx="294" cy="34" r="10"/>
+              <circle class="lp-map__pin lp-map__pin--ai" cx="294" cy="34" r="2.6"/>
+              <text class="lp-map__label lp-map__label--ai" x="294" y="18" text-anchor="middle">AI</text>
+              <circle class="lp-map__node" cx="66" cy="128" r="10"/>
+              <circle class="lp-map__pin" cx="66" cy="128" r="2.6"/>
+              <text class="lp-map__label" x="66" y="150" text-anchor="middle">GAMES</text>
+              <circle class="lp-map__node" cx="294" cy="128" r="10"/>
+              <circle class="lp-map__pin" cx="294" cy="128" r="2.6"/>
+              <text class="lp-map__label" x="294" y="150" text-anchor="middle">COMMUNITY</text>
+            </svg>
+          </div>
+
+          <div class="lp-console__log" aria-hidden="true">
+            <p><span class="lp-log__prompt">$</span> npm run go</p>
+            <p><span class="lp-log__ok">✓</span> 30 tests passed <span class="lp-log__dim">· 0 errors</span></p>
+            <p><span class="lp-log__dot">●</span> cdn pinned <span class="lp-log__dim">· sri sha384</span></p>
+            <p><span class="lp-log__dot">●</span> data local <span class="lp-log__dim">· localStorage</span></p>
+          </div>
         </div>
       </aside>
+    </section>
+
+    <section class="lp-stats" aria-label="Thông số hệ thống" data-i18n-aria="landing.stats.label">
+      <div class="lp-stat">
+        <strong>05</strong>
+        <span data-i18n="landing.stats.areas">khu vực</span>
+      </div>
+      <div class="lp-stat">
+        <strong>01</strong>
+        <span data-i18n="landing.stats.game">game chơi ngay</span>
+      </div>
+      <div class="lp-stat">
+        <strong>00</strong>
+        <span data-i18n="landing.stats.local">máy chủ cần thiết</span>
+      </div>
+      <div class="lp-stat">
+        <strong>30</strong>
+        <span data-i18n="landing.stats.tests">kiểm thử tự động</span>
+      </div>
+    </section>
+
+    <section class="lp-ai-show" id="ai-showcase" aria-labelledby="lp-ai-show-title">
+      <div class="lp-ai-show__copy">
+        <p class="lp-eyebrow"><span>01</span> AI WORKSPACE</p>
+        <h2 id="lp-ai-show-title" data-i18n="landing.aispot.title">Trợ lý AI giờ có trang riêng.</h2>
+        <p class="lp-ai-show__lead" data-i18n="landing.aispot.lead">Toàn bộ khung chat được tách sang một trang riêng, gọn và đủ tính năng như một workspace thật: lịch sử hội thoại, chọn model, đính kèm tệp và render Markdown có copy code.</p>
+        <ul class="lp-checks" role="list">
+          <li>
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+            <span data-i18n="landing.aispot.f1">Lịch sử hội thoại có tìm kiếm, ghim, đổi tên và xoá.</span>
+          </li>
+          <li>
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+            <span data-i18n="landing.aispot.f2">Chọn model, dừng phản hồi và tạo lại câu trả lời.</span>
+          </li>
+          <li>
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+            <span data-i18n="landing.aispot.f3">Markdown, khối code có nhãn ngôn ngữ và nút sao chép.</span>
+          </li>
+          <li>
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+            <span data-i18n="landing.aispot.f4">Đính kèm tệp, mẫu lệnh nhanh và xuất hội thoại.</span>
+          </li>
+        </ul>
+        <div class="lp-ai-show__actions">
+          <a class="lp-btn lp-btn--primary" href="ai.html">
+            <span data-i18n="landing.aispot.cta">Mở trợ lý AI</span>
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="lp-btn lp-btn--outline" href="dashboard.html#/ai/tools">
+            <span data-i18n="landing.aispot.secondary">Xưởng ảnh &amp; video</span>
+          </a>
+        </div>
+        <p class="lp-ai-show__note"><span class="lp-dot lp-dot--sm" aria-hidden="true"></span><span data-i18n="landing.aispot.note">Bản mô phỏng cục bộ — backend sẽ nối sau.</span></p>
+      </div>
+
+      <div class="lp-ai-show__mock" aria-hidden="true">
+        <div class="lp-chatmock">
+          <div class="lp-chatmock__side">
+            <span class="lp-chatmock__brand"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 19.8 7.4v9.2L12 21.2 4.2 16.6V7.4L12 2.8Z"/><circle cx="12" cy="12" r="2.3"/></svg>core</span>
+            <span class="lp-chatmock__new">+ new chat</span>
+            <span class="lp-chatmock__item is-active is-w80"></span>
+            <span class="lp-chatmock__item is-w90"></span>
+            <span class="lp-chatmock__item is-w60"></span>
+            <span class="lp-chatmock__gap"></span>
+            <span class="lp-chatmock__item is-w70"></span>
+            <span class="lp-chatmock__item is-w50"></span>
+          </div>
+          <div class="lp-chatmock__main">
+            <div class="lp-chatmock__top">
+              <span class="lp-chatmock__model">core <em>· simulated</em></span>
+              <span class="lp-chatmock__menu">···</span>
+            </div>
+            <div class="lp-chatmock__thread">
+              <p class="lp-chatmock__user">Đám Này có trang AI riêng chưa?</p>
+              <div class="lp-chatmock__bot">
+                <span class="lp-chatmock__avatar"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 19.8 7.4v9.2L12 21.2 4.2 16.6V7.4L12 2.8Z"/><circle cx="12" cy="12" r="2.3"/><path d="M12 4.6v3M12 16.4v3M5.7 8.4l2.6 1.5M15.7 14.1l2.6 1.5M18.3 8.4l-2.6 1.5M8.3 14.1l-2.6 1.5"/></svg></span>
+                <div class="lp-chatmock__lines">
+                  <span class="lp-chatmock__line is-w90"></span>
+                  <span class="lp-chatmock__line is-w75"></span>
+                  <span class="lp-chatmock__line is-w85"></span>
+                  <div class="lp-chatmock__code">
+                    <span class="is-w40"></span>
+                    <span class="is-w70"></span>
+                    <span class="is-w55"></span>
+                    <span class="is-w30"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="lp-chatmock__composer">
+              <span class="lp-chatmock__plus">+</span>
+              <span class="lp-chatmock__ph">Nhập tin nhắn…</span>
+              <span class="lp-chatmock__send">↑</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="lp-projects" id="projects" aria-labelledby="lp-dev-title">
       <div class="lp-group" data-group="dev">
         <div class="lp-group__head">
           <div class="lp-group__copy">
+            <p class="lp-eyebrow"><span>02</span> DEVELOPMENT</p>
             <h2 id="lp-dev-title" data-i18n="landing.dev.title">Phần phát triển</h2>
             <p class="lp-group__lead" data-i18n="landing.dev.lead">Sản phẩm, game, AI và nhật ký cập nhật do NinhChimTo xây dựng.</p>
           </div>
@@ -136,28 +299,40 @@
         </div>
         <div class="lp-cards lp-cards--dev">
           <a class="lp-card lp-card--projects" href="dashboard.html#/projects">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></span>
+            <span class="lp-card__top">
+              <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 20.6 8 12 12.6 3.4 8 12 3.4Z"/><path d="m3.4 12 8.6 4.6 8.6-4.6"/><path d="m3.4 16 8.6 4.6 8.6-4.6"/></svg></span>
+              <span class="lp-card__index" aria-hidden="true">01</span>
+            </span>
             <span class="lp-card__title" data-i18n="landing.dev.projects.title">Dự án</span>
             <span class="lp-card__desc" data-i18n="landing.dev.projects.desc">CoreVault, website này và định hướng nền tảng chung.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.projects.meta">2 dự án · 1 ý tưởng</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.projects.meta">2 dự án · 1 ý tưởng</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--games" href="dashboard.html#/games">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1 4a2.4 2.4 0 0 1-4.2 1L14 16h-4l-1.6 2.2a2.4 2.4 0 0 1-4.2-1l-1-4A4 4 0 0 1 7 8Z"/><path d="M8 11v3M6.5 12.5h3"/></svg></span>
+            <span class="lp-card__top">
+              <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="7.2" width="18.4" height="10.6" rx="4.4"/><path d="M7.2 10.8v3.4M5.5 12.5h3.4"/><circle cx="15.2" cy="11.4" r="1" fill="currentColor" stroke="none"/><circle cx="17.6" cy="13.6" r="1" fill="currentColor" stroke="none"/></svg></span>
+              <span class="lp-card__index" aria-hidden="true">02</span>
+            </span>
             <span class="lp-card__title" data-i18n="landing.dev.games.title">Game</span>
             <span class="lp-card__desc" data-i18n="landing.dev.games.desc">Signal Pairs — game ghi nhớ chơi ngay trên trình duyệt.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.games.meta">1 game chơi được</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.games.meta">1 game chơi được</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
-          <a class="lp-card lp-card--ai" href="dashboard.html#/ai">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-35 12 12)"/></svg></span>
+          <a class="lp-card lp-card--ai" href="ai.html">
+            <span class="lp-card__top">
+              <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.1"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(32 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-32 12 12)"/><circle cx="19.1" cy="7.1" r="1.15" fill="currentColor" stroke="none"/></svg></span>
+              <span class="lp-card__index" aria-hidden="true">03</span>
+            </span>
             <span class="lp-card__title" data-i18n="landing.dev.ai.title">AI</span>
-            <span class="lp-card__desc" data-i18n="landing.dev.ai.desc">Trò chuyện mẫu theo quy tắc và xưởng tạo ảnh/video bằng API key của bạn.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.ai.meta">Trò chuyện mẫu · Ảnh &amp; video</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__desc" data-i18n="landing.dev.ai.desc">Trang chat riêng kiểu Claude: lịch sử, model, đính kèm, Markdown — mô phỏng cục bộ.</span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.ai.meta">Trang riêng · Ảnh &amp; video</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--updates" href="dashboard.html#/updates">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg></span>
+            <span class="lp-card__top">
+              <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M7.4 12h2.1l1.5-3.5 2.1 7 1.4-3.5h2.1"/></svg></span>
+              <span class="lp-card__index" aria-hidden="true">04</span>
+            </span>
             <span class="lp-card__title" data-i18n="landing.dev.updates.title">Cập nhật</span>
             <span class="lp-card__desc" data-i18n="landing.dev.updates.desc">Dòng thời gian minh hoạ bằng nội dung mẫu.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.updates.meta">Nội dung mẫu</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.dev.updates.meta">Nội dung mẫu</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
         </div>
       </div>
@@ -165,6 +340,7 @@
       <div class="lp-group" id="community" data-group="community">
         <div class="lp-group__head">
           <div class="lp-group__copy">
+            <p class="lp-eyebrow"><span>03</span> COMMUNITY</p>
             <h2 data-i18n="landing.community.title">Cộng đồng Đám Này</h2>
             <p class="lp-group__lead" data-i18n="landing.community.lead">Nơi cả nhóm chia sẻ bài viết, meme, âm thanh và video kỉ niệm.</p>
           </div>
@@ -172,44 +348,87 @@
         </div>
         <div class="lp-cards lp-cards--community">
           <a class="lp-card lp-card--community" href="dashboard.html#/community">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17 14a5 5 0 0 1 3.5 5"/></svg></span>
+            <span class="lp-card__top">
+              <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.2" r="2.3"/><circle cx="5.2" cy="16.6" r="2.1"/><circle cx="18.8" cy="16.6" r="2.1"/><circle cx="12" cy="13.2" r="1.9"/><path d="M12 8.5v2.8M10.3 13.6l-3 1.8M13.7 13.6l3 1.8"/></svg></span>
+              <span class="lp-card__index" aria-hidden="true">05</span>
+            </span>
             <span class="lp-card__title" data-i18n="landing.community.feed.title">Bảng tin</span>
             <span class="lp-card__desc" data-i18n="landing.community.feed.desc">Đăng bài, hỏi đáp và lưu lại thảo luận của nhóm.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.feed.meta">Lưu cục bộ</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.feed.meta">Lưu cục bộ</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--memes" href="dashboard.html#/memes">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg></span>
+            <span class="lp-card__top">
+              <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.6"/><circle cx="9" cy="10" r="1.5"/><path d="m4.5 17 4.6-3.8 3.8 3 2.6-1.9 4 3.2"/><path d="M17.6 3.6v2.4M16.4 4.8h2.4"/></svg></span>
+              <span class="lp-card__index" aria-hidden="true">06</span>
+            </span>
             <span class="lp-card__title" data-i18n="landing.community.memes.title">Meme</span>
             <span class="lp-card__desc" data-i18n="landing.community.memes.desc">Bộ sưu tập ảnh vui của nhóm — thêm, thả tim, xoá.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.memes.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.memes.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--audio" href="dashboard.html#/audio">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+            <span class="lp-card__top">
+              <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3.2"/><path d="M8 14v-4M11.3 16V8M14.7 15v-6M18 13.5v-3"/></svg></span>
+              <span class="lp-card__index" aria-hidden="true">07</span>
+            </span>
             <span class="lp-card__title" data-i18n="landing.community.audio.title">Âm thanh</span>
             <span class="lp-card__desc" data-i18n="landing.community.audio.desc">Đoạn ghi âm, nhạc và âm thanh kỉ niệm của nhóm.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.audio.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.audio.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="lp-card lp-card--video" href="dashboard.html#/video">
-            <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg></span>
+            <span class="lp-card__top">
+              <span class="lp-card__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="13" height="13" rx="2.6"/><path d="m16 10 5-2.7v9.4l-5-2.7"/><path d="m8.6 9.6 3.4 2.4-3.4 2.4v-4.8Z" fill="currentColor" stroke="none"/></svg></span>
+              <span class="lp-card__index" aria-hidden="true">08</span>
+            </span>
             <span class="lp-card__title" data-i18n="landing.community.video.title">Video kỉ niệm</span>
             <span class="lp-card__desc" data-i18n="landing.community.video.desc">Lưu lại những khoảnh khắc đáng nhớ của nhóm.</span>
-            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.video.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="lp-card__foot"><span class="lp-card__meta" data-i18n="landing.community.video.meta">Bản thử nghiệm</span><svg class="icon icon--sm lp-card__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
         </div>
         <p class="lp-group__note">
-          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".95" fill="currentColor" stroke="none"/></svg>
           <span data-i18n="landing.community.note">Bản thử nghiệm: meme, âm thanh và video chỉ lưu trên thiết bị này, chưa đồng bộ giữa các thành viên.</span>
         </p>
       </div>
     </section>
 
+    <section class="lp-stack" aria-labelledby="lp-stack-title">
+      <div class="lp-stack__head">
+        <p class="lp-eyebrow"><span>04</span> STACK</p>
+        <h2 id="lp-stack-title" data-i18n="landing.stack.title">Bộ khung tĩnh, ghim cứng từng chi tiết.</h2>
+        <p class="lp-stack__lead" data-i18n="landing.stack.lead">Không framework nặng, không máy chủ, không dữ liệu rò rỉ. Mọi thứ chạy trong trình duyệt và nói không với inline script hay style.</p>
+      </div>
+      <div class="lp-stack__grid">
+        <article class="lp-stack__item">
+          <span class="lp-stack__tag" aria-hidden="true">S1</span>
+          <h3 data-i18n="landing.stack.s1.title">HTML · CSS · JS thuần</h3>
+          <p data-i18n="landing.stack.s1.body">Trang tĩnh nhẹ, tải nhanh, không cần bước build hay máy chủ ứng dụng.</p>
+        </article>
+        <article class="lp-stack__item">
+          <span class="lp-stack__tag" aria-hidden="true">S2</span>
+          <h3 data-i18n="landing.stack.s2.title">CDN ghim phiên bản + SRI</h3>
+          <p data-i18n="landing.stack.s2.body">GSAP, tsParticles, localforage và confetti khoá đúng phiên bản, kiểm toàn vẹn sha384.</p>
+        </article>
+        <article class="lp-stack__item">
+          <span class="lp-stack__tag" aria-hidden="true">S3</span>
+          <h3 data-i18n="landing.stack.s3.title">CSP chặt, không inline</h3>
+          <p data-i18n="landing.stack.s3.body">Chỉ cho phép script từ hai CDN tin cậy; style và script nội tuyến đều bằng 0.</p>
+        </article>
+        <article class="lp-stack__item">
+          <span class="lp-stack__tag" aria-hidden="true">S4</span>
+          <h3 data-i18n="landing.stack.s4.title">Dữ liệu local-first</h3>
+          <p data-i18n="landing.stack.s4.body">Hội thoại, bài đăng và thành tích game nằm trong localStorage trên thiết bị của bạn.</p>
+        </article>
+      </div>
+    </section>
+
     <section class="lp-about" id="about" aria-labelledby="lp-about-title">
       <div class="lp-about__copy">
+        <p class="lp-eyebrow"><span>05</span> ABOUT</p>
         <h2 id="lp-about-title" data-i18n="landing.about.title">Về Đám Này</h2>
         <p class="lp-about__body" data-i18n="landing.about.body">Đám Này là trang cá nhân của NinhChimTo — nơi mình gom các dự án, chia sẻ điều đang làm và giữ liên lạc với mọi người. Đơn giản, dễ tìm và không vòng vo.</p>
         <a class="lp-text-link" href="dashboard.html#/about">
           <span data-i18n="landing.about.link">Xem trang thông tin</span>
-          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
       <dl class="lp-facts">
@@ -225,16 +444,21 @@
           <dt data-i18n="landing.about.community">Cộng đồng</dt>
           <dd data-i18n="landing.about.communityValue">Nhóm nhỏ trên Discord</dd>
         </div>
+        <div class="lp-facts__row">
+          <dt data-i18n="landing.about.language">Ngôn ngữ</dt>
+          <dd data-i18n="landing.about.languageValue">Tiếng Việt / English</dd>
+        </div>
       </dl>
     </section>
 
     <section class="lp-contact" id="contact" aria-labelledby="lp-contact-title">
       <div>
+        <p class="lp-eyebrow"><span>06</span> CONTACT</p>
         <h2 id="lp-contact-title" data-i18n="landing.contact.title">Có gì muốn hỏi?</h2>
         <p class="lp-contact__lead" data-i18n="landing.contact.lead">Mình thường ở trên Discord. Vào server để trò chuyện, góp ý hoặc theo dõi dự án mới.</p>
       </div>
       <div class="lp-contact__actions">
-        <a class="lp-btn lp-btn--light" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
+        <a class="lp-btn lp-btn--primary" href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">
           <span data-i18n="landing.contact.discord">Mở Discord</span>
           <span aria-hidden="true">↗</span>
         </a>
@@ -254,6 +478,7 @@
       </div>
       <nav class="lp-footer__links" aria-label="Liên kết chân trang" data-i18n-aria="landing.footer.nav">
         <a href="dashboard.html#/projects" data-i18n="landing.footer.projects">Dự án</a>
+        <a href="ai.html" data-i18n="landing.footer.ai">Trợ lý AI</a>
         <a href="dashboard.html#/about" data-i18n="landing.footer.info">Thông tin</a>
         <a href="https://discord.gg/Zbd288JtP7" target="_blank" rel="noopener noreferrer">Discord ↗</a>
       </nav>

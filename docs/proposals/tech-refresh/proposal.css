@@ -1,0 +1,287 @@
+/* ==========================================================================
+   ĐỀ XUẤT — Hướng "Engineering Blueprint" (bản mockup để duyệt)
+   File này CHỈ dùng cho ảnh bằng chứng (before/after), chưa đưa vào production.
+   Khi được duyệt, các rule dưới đây sẽ được gộp gọn vào main.css.
+
+   Nguyên tắc: chất kỹ thuật đến từ cấu trúc (số thứ tự, nhãn mono, hairline,
+   bề mặt phẳng) chứ không từ hiệu ứng. Bỏ shimmer, bỏ glow, bỏ gradient thừa.
+   ========================================================================== */
+
+/* ----- 0. Token phẳng hơn cho các bề mặt -------------------------------- */
+body.landing,
+body.dashboard {
+  --surface-flat: #101722;
+}
+
+/* ----- 1. Hero: bỏ shimmer + bỏ lưới chấm (nguồn gây nhiễu) -------------- */
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .lp-hero__name {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: var(--text);
+    color: var(--text);
+    animation: none;
+  }
+}
+.lp-hero::before { content: none; display: none; }
+
+.lp-hero { padding: 84px 0 76px; gap: 48px; }
+.lp-hero__title { margin-bottom: 20px; }
+.lp-hero__lead { font-size: 1rem; line-height: 1.7; margin-bottom: 26px; }
+
+.lp-boot {
+  padding: 6px 10px;
+  border-color: var(--line-strong);
+  border-radius: 6px;
+  background: rgba(13, 19, 28, 0.82);
+  color: var(--text-2);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.lp-boot__cursor { width: 6px; height: 12px; background: var(--accent-community); }
+
+/* Spec strip: mono, hairline, chỉ dữ kiện thật của site. */
+.lp-spec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.lp-spec li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.lp-spec li + li::before {
+  content: "/";
+  margin: 0 8px 0 0;
+  color: var(--line-strong);
+}
+
+/* Eyebrow đánh số kiểu bản vẽ kỹ thuật. */
+.lp-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.lp-eyebrow__idx {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--brand);
+}
+.lp-eyebrow__idx::after {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+/* ----- 2. Header & nút: phẳng, bán kính nhỏ hơn --------------------------- */
+
+.lp-nav__link,
+.lp-lang-btn { border-radius: 6px; }
+.lp-lang-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.lp-menu { border-radius: 10px; }
+.lp-menu__item { border-radius: 6px; }
+
+.lp-btn { border-radius: 7px; }
+.lp-btn--primary:hover { box-shadow: none; background: var(--brand-hover); }
+.lp-btn--light:hover { box-shadow: none; background: #ffffff; }
+.lp-btn--outline:hover { border-color: #3a4c66; background: var(--surface); }
+
+/* ----- 3. Thẻ "Đang làm": bỏ glow, label mono ----------------------------- */
+
+.lp-now {
+  border-radius: 12px;
+  background: var(--surface-flat);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+}
+.lp-now::after { content: none; display: none; }
+.lp-now__label {
+  padding: 9px 16px;
+  background: rgba(10, 14, 20, 0.55);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+.lp-now__body { padding: 16px 16px 15px; gap: 7px; }
+.lp-now__title { font-size: 1.4rem; }
+.lp-now__desc { font-size: 13px; }
+
+/* ----- 4. Nhóm section & thẻ dạng "spec sheet" ---------------------------- */
+
+.lp-group { padding: 44px 0 46px; }
+.lp-group__head { margin-bottom: 22px; }
+.lp-group h2 { font-size: clamp(1.55rem, 2.5vw, 2rem); margin-bottom: 8px; }
+.lp-group__lead { font-size: 14px; }
+
+.lp-badge {
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.lp-badge--dev { color: #a9cbff; border-color: rgba(77, 159, 255, 0.32); background: rgba(77, 159, 255, 0.07); }
+.lp-badge--community { color: #99e3e9; border-color: rgba(86, 212, 221, 0.28); background: rgba(86, 212, 221, 0.06); }
+
+.lp-projects { counter-reset: lp-card; }
+.lp-cards { gap: 10px; }
+.lp-card {
+  counter-increment: lp-card;
+  min-height: 188px;
+  padding: 18px 16px 12px;
+  gap: 7px;
+  border-radius: 10px;
+  background: var(--surface-flat);
+  box-shadow: none;
+  transition: border-color 0.16s var(--ease), background 0.16s var(--ease), transform 0.16s var(--ease);
+}
+.lp-card::before {
+  content: counter(lp-card, decimal-leading-zero);
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  opacity: 0.7;
+}
+.lp-card:hover {
+  border-color: var(--line-strong);
+  background: #131c29;
+  transform: translateY(-2px);
+  box-shadow: none;
+}
+.lp-card__icon {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 7px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.lp-card__title { font-size: 15px; }
+.lp-card__desc { font-size: 12.5px; line-height: 1.6; }
+.lp-card__foot {
+  margin-top: 3px;
+  padding-top: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.01em;
+  color: var(--text-3);
+}
+.lp-card__arrow { width: 14px; height: 14px; }
+.lp-group__note { font-size: 12px; font-family: var(--mono); letter-spacing: 0.01em; }
+
+/* ----- 5. About / Contact / Footer: bỏ gradient, chi tiết mono ------------ */
+
+.lp-about { padding: 48px 0; }
+.lp-about h2 { font-size: clamp(1.55rem, 2.5vw, 2rem); }
+.lp-facts {
+  padding: 4px 14px;
+  border-radius: 10px;
+  background: var(--surface-flat);
+  box-shadow: none;
+}
+.lp-facts__row { padding: 11px 0; align-items: baseline; }
+.lp-facts dt {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.lp-facts dd { font-size: 13px; }
+
+.lp-contact {
+  margin: 8px 0 56px;
+  padding: 26px 28px;
+  border-radius: 12px;
+  background: var(--surface-flat);
+  box-shadow: none;
+}
+.lp-contact h2 { font-size: 1.4rem; margin-bottom: 6px; }
+.lp-contact__lead { font-size: 13.5px; }
+
+.lp-footer { background: var(--bg); }
+.lp-footer__tagline,
+.lp-footer__meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.02em; }
+.lp-footer__links { font-size: 12.5px; }
+
+/* ----- 6. Dashboard: cùng ngôn ngữ "spec sheet" --------------------------- */
+
+.btn { border-radius: 7px; }
+.btn--primary:hover { box-shadow: none; }
+.btn--outline:hover { border-color: #3a4c66; background: var(--surface); }
+
+.pill,
+.tag {
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.pill { height: 22px; padding: 0 8px; }
+.area-tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; }
+
+.hero__copy h1 { margin-bottom: 16px; }
+.hero__actions { margin-top: 2px; }
+.hero__spec { margin-top: 22px; }
+
+.snapshot {
+  border-radius: 12px;
+  background: var(--surface-flat);
+  box-shadow: none;
+  padding: 18px 18px 8px;
+}
+.snapshot__head { padding-bottom: 12px; }
+.snapshot__head h2 { font-size: 0.98rem; }
+.snapshot__icon {
+  border-radius: 6px;
+  background: var(--bg);
+  border-color: var(--line);
+}
+.snapshot__row:hover { background: rgba(255, 255, 255, 0.02); padding-left: 6px; }
+.snapshot__row .pill,
+.snapshot__row .area-tag { font-size: 9.5px; }
+
+.module:hover { background: var(--surface); }
+.module__badges .pill { background: rgba(10, 14, 20, 0.35); }
+.closing {
+  border-radius: 12px;
+  background: var(--surface-flat);
+  box-shadow: none;
+}
+.feature-game {
+  border-radius: 12px;
+  background: var(--surface-flat);
+  box-shadow: none;
+}

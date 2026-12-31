@@ -439,36 +439,36 @@ window.DN = window.DN || {};
       "Hello! I am the local Đám Này simulation. You can ask about the ecosystem, the sample game, projects or how this prototype works."
     ),
     thanks: L(
-      "Không có gì! Lưu ý rằng câu trả lời này được tạo bằng quy tắc cục bộ, không phải từ mô hình AI thật.",
-      "You're welcome! Remember this reply comes from local rules, not a real AI model."
+      "Không có gì! Lưu ý rằng câu trả lời này được tạo bằng quy tắc cục bộ, không phải từ mô hình AI thật.\n\nNếu muốn thử tiếp, bạn có thể hỏi về **game mẫu**, **dự án** hoặc **cách bản mô phỏng hoạt động**.",
+      "You're welcome! Remember this reply comes from local rules, not a real AI model.\n\nIf you want to keep exploring, ask about the **sample game**, **projects** or **how the simulation works**."
     ),
     about: L(
-      "Đám Này là hệ sinh thái công nghệ độc lập đang được NinhChimTo xây dựng, gồm năm khu vực: Game, AI, Cộng đồng, Dự án và Cập nhật. Một số phần đã có bản mẫu cục bộ; phần còn lại mới ở mức kế hoạch.",
-      "Đám Này is an independent technology ecosystem being built by NinhChimTo across five areas: Games, AI, Community, Projects and Updates. Some parts exist as local prototypes; the rest is still planned."
+      "Đám Này là hệ sinh thái công nghệ độc lập đang được NinhChimTo xây dựng, gồm năm khu vực: Game, AI, Cộng đồng, Dự án và Cập nhật. Một số phần đã có bản mẫu cục bộ; phần còn lại mới ở mức kế hoạch.\n\n**Năm khu vực chính**\n\n- **Game** — Signal Pairs, chơi ngay trong trình duyệt\n- **AI** — trang trò chuyện riêng và Xưởng ảnh & video\n- **Cộng đồng** — bảng tin, meme, âm thanh, video kỉ niệm\n- **Dự án** — CoreVault và website này\n- **Cập nhật** — dòng thời gian minh hoạ\n\n> Mọi dữ liệu mẫu chỉ nằm trong trình duyệt của bạn, không gửi đi đâu.",
+      "Đám Này is an independent technology ecosystem being built by NinhChimTo across five areas: Games, AI, Community, Projects and Updates. Some parts exist as local prototypes; the rest is still planned.\n\n**The five main areas**\n\n- **Games** — Signal Pairs, playable right in the browser\n- **AI** — a dedicated chat page and the Image & video studio\n- **Community** — feed, memes, audio and memory videos\n- **Projects** — CoreVault and this website\n- **Updates** — an illustrative timeline\n\n> All sample data stays in your browser and is never sent anywhere."
     ),
     games: L(
-      "Hiện có một game mẫu chơi được là Signal Pairs — game ghi nhớ 4×4 chạy hoàn toàn trong trình duyệt. Khu Game cũng có trang tải lên mô phỏng, nhưng không tệp nào được đăng hay thực thi.",
-      "There is one playable sample game, Signal Pairs — a 4×4 memory game running entirely in the browser. The Games area also has a simulated upload page, but no file is published or executed."
+      "Hiện có một game mẫu chơi được là Signal Pairs — game ghi nhớ 4×4 chạy hoàn toàn trong trình duyệt. Khu Game cũng có trang tải lên mô phỏng, nhưng không tệp nào được đăng hay thực thi.\n\n**Cách chơi**\n\n1. Lật hai thẻ để tìm cặp biểu tượng giống nhau.\n2. Ghép đủ 8 cặp với ít lượt lật nhất.\n3. Thành tích tốt nhất được lưu trên thiết bị này.\n\nTrò chơi không có bảng xếp hạng hay lưu trữ phía máy chủ.",
+      "There is one playable sample game, Signal Pairs — a 4×4 memory game running entirely in the browser. The Games area also has a simulated upload page, but no file is published or executed.\n\n**How to play**\n\n1. Flip two cards to find a matching pair of symbols.\n2. Match all 8 pairs in as few moves as possible.\n3. Your best result is saved on this device.\n\nThere is no leaderboard or server-side storage."
     ),
     ai: L(
-      "Phần trò chuyện là bản mô phỏng: tin nhắn của bạn được so khớp với bộ quy tắc từ khoá cố định, không gọi API và lịch sử chỉ lưu trong localStorage trên thiết bị này. Riêng Xưởng ảnh & video thì gọi API thật bằng API key do bạn nhập; key chỉ được gửi tới API đó.",
-      "The chat is a simulation: your message is matched against fixed keyword rules, no API is called and history stays in localStorage on this device. The Image & video studio, however, calls a real API with the API key you enter; the key is sent only to that API."
+      "Phần trò chuyện là bản mô phỏng: tin nhắn của bạn được so khớp với bộ quy tắc từ khoá cố định, không gọi API và lịch sử chỉ lưu trong localStorage trên thiết bị này. Riêng Xưởng ảnh & video thì gọi API thật bằng API key do bạn nhập; key chỉ được gửi tới API đó.\n\n**Trang AI hiện có gì**\n\n- Lịch sử hội thoại có tìm kiếm, ghim, đổi tên và xoá\n- Chọn model mô phỏng, dừng phản hồi và tạo lại câu trả lời\n- Đính kèm tệp (chỉ ghi tên, không tải lên) và xuất hội thoại `.md`\n- Markdown có khối code và nút sao chép\n\n```js\n// Adapter backend dự kiến — hiện chưa được gọi\nasync function send(messages) {\n  const res = await fetch(\"/api/chat\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ messages })\n  });\n  return res.json();\n}\n```",
+      "The chat is a simulation: your message is matched against fixed keyword rules, no API is called and history stays in localStorage on this device. The Image & video studio, however, calls a real API with the API key you enter; the key is sent only to that API.\n\n**What the AI page includes**\n\n- Conversation history with search, pin, rename and delete\n- A simulated model picker, stop reply and regenerate answer\n- File attachments (name only, nothing uploaded) and `.md` export\n- Markdown with code blocks and copy buttons\n\n```js\n// Planned backend adapter — not called yet\nasync function send(messages) {\n  const res = await fetch(\"/api/chat\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ messages })\n  });\n  return res.json();\n}\n```"
     ),
     projects: L(
-      "Hai dự án được ghi nhận là CoreVault (đang phát triển, chưa có bản phát hành công khai) và chính website Đám Này (đang hoạt động). Nền tảng Đám Này mới là định hướng ở mức ý tưởng.",
-      "Two projects are recorded: CoreVault (in development, no public release yet) and this Đám Này website (live). The Đám Này platform is still a concept direction."
+      "Hai dự án được ghi nhận là CoreVault (đang phát triển, chưa có bản phát hành công khai) và chính website Đám Này (đang hoạt động). Nền tảng Đám Này mới là định hướng ở mức ý tưởng.\n\n| Dự án | Trạng thái | Ghi chú |\n| --- | --- | --- |\n| CoreVault | Đang phát triển | Chưa phát hành công khai |\n| Website Đám Này | Đang hoạt động | Trang tĩnh, dữ liệu cục bộ |\n| Nền tảng Đám Này | Ý tưởng | Định hướng chung |",
+      "Two projects are recorded: CoreVault (in development, no public release yet) and this Đám Này website (live). The Đám Này platform is still a concept direction.\n\n| Project | Status | Notes |\n| --- | --- | --- |\n| CoreVault | In development | No public release yet |\n| Đám Này website | Live | Static site, local data |\n| Đám Này platform | Concept | Shared direction |"
     ),
     community: L(
-      "Khu Cộng đồng là bảng tin mẫu lưu cục bộ: bạn có thể tạo bài, thích, đánh dấu và bình luận, nhưng nội dung không được đồng bộ hay hiển thị với người khác. Cộng đồng thật hiện trao đổi qua Discord.",
-      "The Community area is a locally stored sample feed: you can create posts, like, bookmark and comment, but nothing is synced or shown to others. The real community currently talks on Discord."
+      "Khu Cộng đồng là bảng tin mẫu lưu cục bộ: bạn có thể tạo bài, thích, đánh dấu và bình luận, nhưng nội dung không được đồng bộ hay hiển thị với người khác. Cộng đồng thật hiện trao đổi qua Discord.\n\n- **Bảng tin** — đăng bài và bình luận mẫu\n- **Meme / Âm thanh / Video** — thư viện lưu trên thiết bị\n- **Discord** — nơi cả nhóm trao đổi thật sự",
+      "The Community area is a locally stored sample feed: you can create posts, like, bookmark and comment, but nothing is synced or shown to others. The real community currently talks on Discord.\n\n- **Feed** — sample posts and comments\n- **Memes / Audio / Videos** — a library stored on this device\n- **Discord** — where the group actually talks"
     ),
     updates: L(
-      "Tất cả mục trong khu Cập nhật đều được đánh dấu là nội dung mẫu và không phải lịch sử phát hành thật. Chúng chỉ minh hoạ cách dòng thời gian sẽ hiển thị.",
-      "Every entry in Updates is labelled sample content and is not a real release history. They only illustrate how the timeline will look."
+      "Tất cả mục trong khu Cập nhật đều được đánh dấu là nội dung mẫu và không phải lịch sử phát hành thật. Chúng chỉ minh hoạ cách dòng thời gian sẽ hiển thị.\n\nMỗi mục có nhãn loại, ngày và mô tả ngắn; không có mục nào tương ứng với một bản phát hành có thật.",
+      "Every entry in Updates is labelled sample content and is not a real release history. They only illustrate how the timeline will look.\n\nEach entry has a category label, a date and a short description; none of them corresponds to a real release."
     ),
     fallback: L(
-      "Mình là bản mô phỏng cục bộ nên chỉ trả lời được vài chủ đề về Đám Này: hệ sinh thái, game mẫu, dự án, cộng đồng, cập nhật và cách bản mẫu này hoạt động. Bạn thử hỏi một trong các chủ đề đó nhé.",
-      "I am a local simulation and only answer a few topics about Đám Này: the ecosystem, the sample game, projects, community, updates and how this prototype works. Try asking about one of those."
+      "Mình là bản mô phỏng cục bộ nên chỉ trả lời được vài chủ đề về Đám Này: hệ sinh thái, game mẫu, dự án, cộng đồng, cập nhật và cách bản mẫu này hoạt động. Bạn thử hỏi một trong các chủ đề đó nhé.\n\nGợi ý nhanh: _Đám Này là gì?_ · _Có game nào chơi được không?_ · _Có những dự án nào?_",
+      "I am a local simulation and only answer a few topics about Đám Này: the ecosystem, the sample game, projects, community, updates and how this prototype works. Try asking about one of those.\n\nQuick prompts: _What is Đám Này?_ · _Is there a game I can play?_ · _What projects are there?_"
     )
   };
 
