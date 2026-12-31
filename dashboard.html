@@ -30,6 +30,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js" integrity="sha384-MTDrIlFOzEqpmOxY6UIA/1Zkh0a64UlmJ6R0UrZXqXCPx99siPGi8EmtQjIeCcTH" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js" integrity="sha384-JSZXO0kKYHTylAsDYTb+7Kg2eUyalm19b8Pydcdf8sQ1cCKYZr9lLahoKT9+LFY5" crossorigin="anonymous" defer></script>
   <script src="media.js" defer></script>
+  <script src="auth.js" defer></script>
   <script src="app.js" defer></script>
   <script src="particles.js" defer></script>
 </head>
@@ -58,11 +59,13 @@
           <button type="button" data-lang="vi" aria-pressed="true">VI</button>
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button class="profile-trigger" id="profile-trigger" type="button" aria-expanded="false" aria-controls="profile-pop" aria-label="Tài khoản và dữ liệu mẫu" data-i18n-aria="profile.open">
-          <span aria-hidden="true">NC</span>
+        <button class="profile-trigger" id="profile-trigger" type="button" aria-expanded="false" aria-controls="profile-pop" aria-label="Tài khoản" data-i18n-aria="account.account">
+          <span class="profile-trigger__avatar" id="profile-trigger-avatar" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c.7-3.6 3.5-5.6 7.2-5.6s6.5 2 7.2 5.6"/></svg>
+          </span>
+          <span class="profile-trigger__label" id="profile-trigger-label">Đăng nhập</span>
         </button>
       </div>
-      <div class="profile-pop" id="profile-pop" hidden></div>
     </header>
 
     <nav class="area-tabs" id="area-tabs" aria-label="Các mục trong khu vực" data-i18n-aria="tabs.label" hidden></nav>
@@ -71,6 +74,8 @@
       <div id="view"></div>
     </main>
   </div>
+
+  <div class="profile-pop" id="profile-pop" hidden></div>
 
   <div class="catalog-layer" id="catalog-layer" hidden>
     <button class="catalog-backdrop" type="button" data-catalog-close tabindex="-1" aria-label="Đóng danh mục" data-i18n-aria="catalog.close"></button>

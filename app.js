@@ -111,7 +111,10 @@
     studio: freshStudio(),
     route: null,
     routeAbort: null,
-    routeCleanup: []
+    routeCleanup: [],
+    authMode: "login",
+    authError: "",
+    authPassVisible: false
   };
 
   /* ----- Data loading & validation --------------------------------------- */
@@ -369,28 +372,102 @@
     if (restoreFocus !== false) catalogToggle.focus({ preventScroll: true });
   }
 
-  /* ----- Profile popover ------------------------------------------------- */
+  /* ----- Account popover (local prototype accounts via auth.js)  ---------- */
 
   const profileTrigger = $("#profile-trigger");
   const profilePop = $("#profile-pop");
 
+  function authErrorKey(code) {
+    const map = {
+      name: "auth.errName",
+      email: "auth.errEmail",
+      password: "auth.errPassword",
+      exists: "auth.errExists",
+      missing: "auth.errMissing",
+      wrong: "auth.errWrong"
+    };
+    return map[code] || "auth.errEmail";
+  }
+
+  function accountNow() {
+    return DN.auth && DN.auth.getAccount ? DN.auth.getAccount() : null;
+  }
+
   function profilePopupHtml() {
+    const account = accountNow();
+    if (account) {
+      return (
+        '<div class="profile-card">' +
+          '<div class="profile-card__head">' +
+            `<span class="avatar" aria-hidden="true">${esc(account.initial)}</span>` +
+            `<div class="profile-card__headtext"><p class="profile-card__name">${esc(account.name)}</p><p class="profile-card__role">${esc(account.email)}</p></div>` +
+          "</div>" +
+          `<p class="profile-card__note">${t("account.roleNote")}</p>` +
+          '<button class="btn btn--outline btn--sm profile-card__logout" type="button" data-auth="logout">' +
+            `${icon("logout", "icon icon--sm")}<span>${t("account.logout")}</span>` +
+          "</button>" +
+          `<div class="profile-card__reset">${resetBoxHtml()}</div>` +
+        "</div>"
+      );
+    }
+    const isRegister = state.authMode === "register";
+    const errorHtml = state.authError
+      ? `<p class="auth-error" role="alert">${esc(t(state.authError))}</p>`
+      : '<p class="auth-error" role="alert" hidden></p>';
     return (
-      '<div class="profile-card">' +
-        `<div class="profile-card__head"><span class="avatar" aria-hidden="true">NC</span><div><p class="profile-card__name">${esc(brand.founder)}</p><p class="profile-card__role">${t("profile.role")}</p></div></div>` +
-        `<p class="profile-card__note">${t("profile.note")}</p>` +
-        '<div class="profile-links">' +
-          `<a class="profile-link" href="#/about">${icon("info")}<span>${t("profile.about")}</span></a>` +
-          `<a class="profile-link" href="${esc(brand.links.discord)}" target="_blank" rel="noopener noreferrer">${icon("community")}<span>${t("profile.discord")}</span>${icon("external", "icon icon--sm")}</a>` +
-          `<a class="profile-link" href="${esc(brand.links.github)}" target="_blank" rel="noopener noreferrer">${icon("projects")}<span>${t("profile.github")}</span>${icon("external", "icon icon--sm")}</a>` +
+      '<div class="profile-card profile-card--auth">' +
+        `<div class="auth-tabs" role="tablist" aria-label="${esc(t("auth.login") + " / " + t("auth.register"))}">` +
+          `<button class="auth-tab${isRegister ? "" : " is-active"}" type="button" role="tab" data-auth-mode="login" aria-selected="${isRegister ? "false" : "true"}">${esc(t("auth.login"))}</button>` +
+          `<button class="auth-tab${isRegister ? " is-active" : ""}" type="button" role="tab" data-auth-mode="register" aria-selected="${isRegister ? "true" : "false"}">${esc(t("auth.register"))}</button>` +
         "</div>" +
-        `<div class="profile-card__reset">${resetBoxHtml()}</div>` +
+        `<p class="profile-card__note">${esc(t(isRegister ? "auth.registerSub" : "auth.loginSub"))}</p>` +
+        '<form class="auth-form" data-auth-form novalidate>' +
+          `<div class="form-row auth-field"${isRegister ? "" : " hidden"}>` +
+            `<label class="field-label" for="dash-auth-name">${esc(t("auth.name"))}</label>` +
+            `<input class="input" id="dash-auth-name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="${esc(t("auth.namePlaceholder"))}">` +
+          "</div>" +
+          '<div class="form-row auth-field">' +
+            `<label class="field-label" for="dash-auth-email">${esc(t("auth.email"))}</label>` +
+            `<input class="input" id="dash-auth-email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="${esc(t("auth.emailPlaceholder"))}">` +
+          "</div>" +
+          '<div class="form-row auth-field">' +
+            `<label class="field-label" for="dash-auth-password">${esc(t("auth.password"))}</label>` +
+            '<div class="auth-pass">' +
+              `<input class="input" id="dash-auth-password" name="password" type="${state.authPassVisible ? "text" : "password"}" maxlength="200" autocomplete="${isRegister ? "new-password" : "current-password"}" placeholder="${esc(t("auth.passwordPlaceholder"))}">` +
+              `<button class="icon-btn auth-pass__toggle" type="button" data-auth-pass-toggle aria-label="${esc(t(state.authPassVisible ? "auth.hidePassword" : "auth.showPassword"))}" title="${esc(t(state.authPassVisible ? "auth.hidePassword" : "auth.showPassword"))}">${icon(state.authPassVisible ? "eyeOff" : "eye")}</button>` +
+            "</div>" +
+          "</div>" +
+          errorHtml +
+          `<button class="btn btn--primary auth-submit" type="submit">${esc(t(isRegister ? "auth.submitRegister" : "auth.submitLogin"))}</button>` +
+        "</form>" +
+        `<p class="profile-card__note auth-note">${esc(t("auth.note"))}</p>` +
       "</div>"
     );
   }
 
   function renderProfilePopover() {
+    if (!profilePop) return;
     profilePop.innerHTML = profilePopupHtml();
+  }
+
+  function firstProfileFocusable() {
+    if (!profilePop) return null;
+    const inputs = $$("input, select, textarea", profilePop).filter((el) => !el.closest("[hidden]") && !el.disabled);
+    if (inputs.length) return inputs[0];
+    return profilePop.querySelector("button, a, [tabindex]");
+  }
+
+  function updateProfileTrigger() {
+    if (!profileTrigger) return;
+    const account = accountNow();
+    const avatar = $("#profile-trigger-avatar", profileTrigger);
+    const label = $("#profile-trigger-label", profileTrigger);
+    if (avatar) avatar.innerHTML = account ? esc(account.initial) : icon("user", "icon icon--sm");
+    if (label) label.textContent = account ? account.name : t("account.login");
+    profileTrigger.classList.toggle("is-signed-in", !!account);
+    const aria = account ? t("account.openLabel", { name: account.name }) : t("account.login");
+    profileTrigger.setAttribute("aria-label", aria);
+    profileTrigger.setAttribute("title", aria);
   }
 
   function setProfileOpen(open, focusInside) {
@@ -398,9 +475,69 @@
     profileTrigger.setAttribute("aria-expanded", String(open));
     profileTrigger.classList.toggle("is-open", open);
     if (open && focusInside) {
-      const first = profilePop.querySelector("a, button");
+      const first = firstProfileFocusable();
       if (first) first.focus({ preventScroll: true });
     }
+  }
+
+  function showProfileAuthError(key, code) {
+    state.authError = key;
+    const error = $(".auth-error", profilePop);
+    if (error) {
+      error.hidden = false;
+      error.textContent = t(key);
+    }
+    $$("[data-auth-form] .input", profilePop).forEach((el) => el.removeAttribute("aria-invalid"));
+    const map = {
+      name: "#dash-auth-name",
+      email: "#dash-auth-email",
+      exists: "#dash-auth-email",
+      missing: "#dash-auth-email",
+      wrong: "#dash-auth-password",
+      password: "#dash-auth-password"
+    };
+    const el = $(map[code] || "#dash-auth-email", profilePop);
+    if (el) {
+      el.setAttribute("aria-invalid", "true");
+      el.focus({ preventScroll: true });
+    }
+  }
+
+  function submitProfileAuth() {
+    if (!DN.auth) return;
+    const nameEl = $("#dash-auth-name", profilePop);
+    const emailEl = $("#dash-auth-email", profilePop);
+    const passEl = $("#dash-auth-password", profilePop);
+    const mode = state.authMode === "register" ? "register" : "login";
+    const result = mode === "register"
+      ? DN.auth.register(nameEl ? nameEl.value : "", emailEl ? emailEl.value : "", passEl ? passEl.value : "")
+      : DN.auth.login(emailEl ? emailEl.value : "", passEl ? passEl.value : "");
+    if (!result || !result.ok) {
+      const code = result && result.error ? result.error : "email";
+      showProfileAuthError(authErrorKey(code), code);
+      return;
+    }
+    state.authError = "";
+    state.authMode = "login";
+    state.authPassVisible = false;
+    renderProfilePopover();
+    updateProfileTrigger();
+    const next = firstProfileFocusable();
+    if (next) next.focus({ preventScroll: true });
+    showToast(t(mode === "register" ? "auth.registerDone" : "auth.loginDone"));
+  }
+
+  function logoutProfile() {
+    if (!accountNow()) return;
+    state.authMode = "login";
+    state.authError = "";
+    state.authPassVisible = false;
+    DN.auth.logout();
+    updateProfileTrigger();
+    renderProfilePopover();
+    const next = firstProfileFocusable();
+    if (next) next.focus({ preventScroll: true });
+    showToast(t("auth.logoutDone"));
   }
 
   /* ----- Toast ----------------------------------------------------------- */
@@ -619,7 +756,7 @@
     $$(".lang-switch button").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
     });
-    if (profileTrigger) profileTrigger.setAttribute("aria-label", t("profile.open"));
+    updateProfileTrigger();
     if (!profilePop.hidden) renderProfilePopover();
     if (!searchLayer.hidden) renderSearchResults(searchInput.value);
   }
@@ -4365,8 +4502,55 @@
     if (profileTrigger) {
       profileTrigger.addEventListener("click", () => {
         const open = profilePop.hidden;
-        if (open) closeSearch(false);
+        if (open) {
+          closeSearch(false);
+          state.authError = "";
+          renderProfilePopover();
+        }
         setProfileOpen(open, true);
+      });
+    }
+    if (profilePop) {
+      profilePop.addEventListener("click", (e) => {
+        const modeBtn = e.target.closest("[data-auth-mode]");
+        if (modeBtn) {
+          const mode = modeBtn.dataset.authMode;
+          if (mode !== "login" && mode !== "register") return;
+          state.authMode = mode;
+          state.authError = "";
+          state.authPassVisible = false;
+          renderProfilePopover();
+          const focusEl = $(mode === "register" ? "#dash-auth-name" : "#dash-auth-email", profilePop);
+          if (focusEl) focusEl.focus({ preventScroll: true });
+          return;
+        }
+        const passToggle = e.target.closest("[data-auth-pass-toggle]");
+        if (passToggle) {
+          state.authPassVisible = !state.authPassVisible;
+          const pass = $("#dash-auth-password", profilePop);
+          if (pass) pass.type = state.authPassVisible ? "text" : "password";
+          passToggle.innerHTML = icon(state.authPassVisible ? "eyeOff" : "eye");
+          const label = t(state.authPassVisible ? "auth.hidePassword" : "auth.showPassword");
+          passToggle.setAttribute("aria-label", label);
+          passToggle.setAttribute("title", label);
+          return;
+        }
+        const logout = e.target.closest('[data-auth="logout"]');
+        if (logout) {
+          logoutProfile();
+          return;
+        }
+      });
+      profilePop.addEventListener("submit", (e) => {
+        if (!e.target.closest("[data-auth-form]")) return;
+        e.preventDefault();
+        submitProfileAuth();
+      });
+    }
+    if (DN.auth && typeof DN.auth.subscribe === "function") {
+      DN.auth.subscribe(() => {
+        updateProfileTrigger();
+        renderProfilePopover();
       });
     }
     document.addEventListener("mousedown", (e) => {
@@ -4412,6 +4596,7 @@
     state.gameBest = loadGameBest();
 
     applyStaticI18n();
+    updateProfileTrigger();
     renderProfilePopover();
     bindStatic();
 

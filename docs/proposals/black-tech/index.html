@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>Black Tech — nền đen, AI xám than tối giản · Đám Này</title>
+  <title>Black Tech — nền đen, AI xám than tối giản (đợt 1 + 2) · Đám Này</title>
   <link rel="stylesheet" href="review.css">
 </head>
 <body>
@@ -17,7 +17,10 @@
           Đã áp dụng vào production: landing + dashboard nền đen tuyền (<code>#050607</code>,
           accent <code>#4d9fff</code>) và trang AI riêng <code>ai.html</code> chuyển sang giao diện
           <strong>xám than đơn sắc</strong> lấy đúng màu chủ đạo từ ảnh tham chiếu, phẳng, bo góc nhỏ,
-          gần như không còn màu xanh. Bằng chứng chụp trực tiếp từ trang thật bằng Obscura.
+          gần như không còn màu xanh. <strong>Đợt 2:</strong> focus trung tính (bỏ viền xanh ô chat/tìm kiếm),
+          cụm pill DeepSeek trên topbar, Settings 5 tab có Light/Dark/System + VI/EN + Voice + API,
+          đăng nhập cục bộ thật (dashboard popover + AI auth modal) thay popover profile cũ, gọn sidebar/topbar.
+          Bằng chứng chụp trực tiếp từ trang thật bằng Obscura.
         </p>
       </div>
       <span class="status status--done">ĐÃ ÁP DỤNG</span>
@@ -25,9 +28,9 @@
 
     <div class="stats">
       <div class="stat"><strong>#242424</strong><span>màu AI lấy từ ảnh tham chiếu (100% pixel)</span></div>
-      <div class="stat"><strong>4–8px</strong><span>bo góc AI (trước: 9–16px + pill)</span></div>
+      <div class="stat"><strong>4–8px</strong><span>bo góc AI; pill 999px chỉ cho cụm topbar</span></div>
       <div class="stat"><strong>0</strong><span>inline style khi tải trang</span></div>
-      <div class="stat"><strong>30/30</strong><span>test Playwright/Obscura pass</span></div>
+      <div class="stat"><strong>35/35</strong><span>test Playwright/Obscura pass</span></div>
     </div>
 
     <section>
@@ -36,7 +39,8 @@
         Trang AI cũ dùng nền đen pha xanh, nhiều gradient/glow, nút và thẻ bo tròn 10–16px (nhìn “AI slop”).
         Bản mới phủ nền <code>#242424</code> phẳng toàn màn hình, sidebar <code>#1e1e1e</code>, bề mặt
         <code>#2b2b2b</code>, hairline <code>#383838</code>; bỏ toàn bộ gradient/glow/backdrop-blur;
-        nút gửi và nút chính chuyển trắng–đen đơn sắc; màu brand chỉ còn ở link Markdown và viền focus bàn phím.
+        nút gửi và nút chính chuyển trắng–đen đơn sắc; màu brand chỉ còn ở link Markdown.
+        Đợt 2 giữ nguyên nền xám than này, thêm focus trung tính, cụm pill topbar, Settings và đăng nhập.
       </p>
 
       <figure class="pair">
@@ -141,6 +145,58 @@
     </section>
 
     <section>
+      <h2><span class="idx">A2</span>Đợt 2 — focus trung tính, pill DeepSeek, Settings &amp; đăng nhập</h2>
+      <p>
+        <strong>Focus trung tính:</strong> ô chat <code>#ai-input</code>, ô tìm lịch sử <code>#ai-history-search</code>,
+        input/select trong modal đều <code>outline: none</code> và chỉ đổi viền hairline xám <code>--ai-focus</code>;
+        link/button focus-visible dùng outline xám, không còn viền xanh brand.
+        <strong>Topbar pill:</strong> cụm pill DeepSeek gồm thu gọn sidebar (desktop, <code>.is-list-collapsed</code>),
+        tìm kiếm (mở sidebar + focus ô tìm) và chat mới (<code>data-ai="new-top"</code>); mobile giữ nút mở lịch sử
+        <code>.ai-history-toggle</code>. Bỏ link Trang chủ + Dashboard khỏi sidebar AI (giữ Xưởng ảnh &amp; video),
+        bỏ link Dashboard trên topbar và bỏ VI/EN khỏi topbar AI.
+      </p>
+      <p>
+        <strong>Settings 5 tab kiểu Claude:</strong> Chung (3 theme card Sáng/Tối/Theo hệ thống, Language VI/EN,
+        Voice), API &amp; sử dụng (provider, model, base URL, API key ẩn/hiện, usage cục bộ), Hồ sơ (tài khoản),
+        Dữ liệu (xuất JSON, xoá lịch sử có xác nhận, đặt lại cài đặt), Giới thiệu (version + link). Cài đặt lưu ở
+        <code>damnay:ai:settings</code>, theme qua <code>html[data-ai-theme="light|dark|system"]</code>, không inline
+        style. <strong>Đăng nhập cục bộ:</strong> <code>auth.js</code> dùng chung (<code>damnay:auth:v1</code>) với
+        đăng ký/đăng nhập email + mật khẩu, ẩn/hiện mật khẩu, lỗi theo trường, đăng xuất và avatar chữ cái đầu;
+        dashboard thay popover <code>NinhChimTo</code> cũ bằng popover auth, AI có auth modal + Profile tab.
+      </p>
+
+      <div class="gallery">
+        <figure><a href="after-ai-empty-desktop.png"><img src="after-ai-empty-desktop.png" alt="Topbar AI có cụm pill DeepSeek và nút tài khoản"></a><figcaption>Topbar pill DeepSeek · desktop</figcaption></figure>
+        <figure><a href="after-ai-sidebar-collapsed.png"><img src="after-ai-sidebar-collapsed.png" alt="Sidebar AI thu gọn"></a><figcaption>Thu gọn sidebar</figcaption></figure>
+        <figure><a href="after-ai-light-desktop.png"><img src="after-ai-light-desktop.png" alt="Trang AI theme sáng"></a><figcaption>Theme Sáng</figcaption></figure>
+        <figure><a href="after-ai-settings-general.png"><img src="after-ai-settings-general.png" alt="Settings tab Chung: theme card, ngôn ngữ, giọng nói"></a><figcaption>Settings · Chung</figcaption></figure>
+        <figure><a href="after-ai-settings-api.png"><img src="after-ai-settings-api.png" alt="Settings tab API &amp; sử dụng"></a><figcaption>Settings · API &amp; sử dụng</figcaption></figure>
+        <figure><a href="after-ai-settings-data.png"><img src="after-ai-settings-data.png" alt="Settings tab Dữ liệu"></a><figcaption>Settings · Dữ liệu</figcaption></figure>
+        <figure><a href="after-ai-settings-profile-guest.png"><img src="after-ai-settings-profile-guest.png" alt="Settings tab Hồ sơ chưa đăng nhập"></a><figcaption>Settings · Hồ sơ (chưa đăng nhập)</figcaption></figure>
+        <figure><a href="after-ai-settings-profile-signed.png"><img src="after-ai-settings-profile-signed.png" alt="Settings tab Hồ sơ đã đăng nhập"></a><figcaption>Settings · Hồ sơ (đã đăng nhập)</figcaption></figure>
+        <figure><a href="after-ai-settings-about.png"><img src="after-ai-settings-about.png" alt="Settings tab Giới thiệu"></a><figcaption>Settings · Giới thiệu</figcaption></figure>
+      </div>
+
+      <div class="gallery gallery--two">
+        <figure><a href="after-ai-auth-login.png"><img src="after-ai-auth-login.png" alt="AI auth modal đăng nhập"></a><figcaption>AI auth modal · Đăng nhập</figcaption></figure>
+        <figure><a href="after-ai-auth-register.png"><img src="after-ai-auth-register.png" alt="AI auth modal đăng ký"></a><figcaption>AI auth modal · Đăng ký</figcaption></figure>
+        <figure><a href="after-ai-auth-signed.png"><img src="after-ai-auth-signed.png" alt="AI auth modal đã đăng nhập"></a><figcaption>AI auth modal · Đã đăng nhập</figcaption></figure>
+        <figure><a href="after-dashboard-auth-popover.png"><img src="after-dashboard-auth-popover.png" alt="Dashboard popover đăng nhập"></a><figcaption>Dashboard popover auth · Đăng nhập</figcaption></figure>
+        <figure><a href="after-dashboard-account-signed.png"><img src="after-dashboard-account-signed.png" alt="Dashboard popover đã đăng nhập"></a><figcaption>Dashboard account popover</figcaption></figure>
+        <figure><a href="after-dashboard-auth-error.png"><img src="after-dashboard-auth-error.png" alt="Dashboard auth lỗi validation"></a><figcaption>Dashboard auth · lỗi validate</figcaption></figure>
+      </div>
+
+      <div class="gallery">
+        <figure><a href="after-ai-settings-mobile.png"><img src="after-ai-settings-mobile.png" alt="Settings mobile 390"></a><figcaption>Settings · mobile 390</figcaption></figure>
+        <figure><a href="after-ai-auth-mobile.png"><img src="after-ai-auth-mobile.png" alt="AI auth modal mobile 390"></a><figcaption>AI auth · mobile 390</figcaption></figure>
+        <figure><a href="after-dashboard-auth-mobile.png"><img src="after-dashboard-auth-mobile.png" alt="Dashboard auth popover mobile 390"></a><figcaption>Dashboard auth · mobile 390</figcaption></figure>
+        <figure><a href="after-ai-320.png"><img src="after-ai-320.png" alt="Trang AI 320px không tràn ngang"></a><figcaption>AI · 320px (không tràn)</figcaption></figure>
+        <figure><a href="after-ai-settings-light.png"><img src="after-ai-settings-light.png" alt="Settings theme sáng"></a><figcaption>Settings · theme Sáng</figcaption></figure>
+        <figure><a href="after-ai-empty-mobile.png"><img src="after-ai-empty-mobile.png" alt="Trang AI mobile 390"></a><figcaption>AI · mobile 390</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
       <h2><span class="idx">B</span>Màu AI lấy từ ảnh tham chiếu</h2>
       <p>
         Ảnh đính kèm (PNG 218×184, RGBA 8-bit) là một ô màu đồng nhất: <strong>100% pixel là <code>#242424</code></strong>
@@ -156,7 +212,10 @@
       </div>
       <p>
         Màu brand <code>#4d9fff</code> (site) không còn dùng cho nền/nút/glow ở trang AI; chỉ còn ở
-        link Markdown và viền <code>:focus-visible</code> khi điều hướng bàn phím.
+        link Markdown (qua <code>var(--brand)</code>). Focus bàn phím và focus form control đều trung tính:
+        outline xám hoặc viền hairline <code>--ai-focus</code>. Theme Sáng thay bộ token trên bằng nền
+        <code>#f7f7f5</code>, surface trắng, chữ <code>#1c1c1a</code>; theme Theo hệ thống theo
+        <code>prefers-color-scheme</code>.
       </p>
     </section>
 
@@ -169,8 +228,12 @@
         <tbody>
           <tr><td>AI-1</td><td>Palette xám than <code>#242424</code></td><td>Nền phẳng <code>#242424</code>; sidebar <code>#1e1e1e</code>; bề mặt <code>#2b2b2b</code>; hairline <code>#383838</code>; khung inset <code>#1a1a1a</code>; chữ <code>#f0f0f0 / #b8b8b8 / #969696</code>; <code>theme-color</code> trang AI = <code>#242424</code>.</td></tr>
           <tr><td>AI-2</td><td>Bỏ “AI slop”: hết gradient/glow/xanh</td><td>Xoá radial-gradient nền, gradient nút/thẻ, backdrop-blur, box-shadow glow, quầng icon; bong bóng user phẳng viền hairline; nút Gửi trắng–đen đơn sắc; model/radio/badge trung tính.</td></tr>
-          <tr><td>AI-3</td><td>Bo góc nhỏ, sắc gọn</td><td>4–8px (trước 9–16px); bỏ pill <code>999px</code> ở link; icon tile/avatar/menu/code/table 4–6px; composer 8px desktop / 6px mobile.</td></tr>
-          <tr><td>AI-4</td><td>Typography &amp; chi tiết</td><td>Nhãn “Bạn” thừa dưới bong bóng user ẩn đi; nút không còn bẻ dòng (“Công cụ”, “Sao chép câu trả lời”, “Tạo lại”); số/eyebrow mono trung tính; focus ring brand chỉ khi dùng bàn phím.</td></tr>
+          <tr><td>AI-3</td><td>Bo góc nhỏ, sắc gọn</td><td>4–8px cho nút/thẻ/input/menu/composer (trước 9–16px); bỏ pill <code>999px</code> ở link; icon tile/avatar/menu/code/table 4–6px. Đợt 2: pill <code>999px</code> chỉ dùng cho cụm điều khiển topbar (pill DeepSeek + nút tài khoản).</td></tr>
+          <tr><td>AI-4</td><td>Typography &amp; chi tiết</td><td>Nhãn “Bạn” thừa dưới bong bóng user ẩn đi; nút không còn bẻ dòng (“Công cụ”, “Sao chép câu trả lời”, “Tạo lại”); số/eyebrow mono trung tính; focus trung tính (xám), không còn viền xanh.</td></tr>
+          <tr><td>R2-1</td><td>Focus trung tính</td><td><code>#ai-input</code>, <code>#ai-history-search</code>, input/select modal: <code>outline: none</code> + viền hairline <code>--ai-focus</code>; link/button <code>:focus-visible</code> outline xám.</td></tr>
+          <tr><td>R2-2</td><td>Cụm pill DeepSeek + gọn nav</td><td>Thu gọn sidebar (desktop, <code>.is-list-collapsed</code>), tìm kiếm (mở sidebar + focus ô tìm), chat mới (<code>data-ai="new-top"</code>); mobile giữ <code>.ai-history-toggle</code>. Bỏ link Trang chủ/Dashboard khỏi sidebar AI, bỏ link Dashboard topbar, bỏ VI/EN khỏi topbar AI.</td></tr>
+          <tr><td>R2-3</td><td>Settings 5 tab + theme + VI/EN + Voice</td><td>Modal Settings kiểu Claude: Chung (Sáng/Tối/Theo hệ thống, Language, Voice), API &amp; sử dụng (provider/model/base URL/API key ẩn-hiện + usage), Hồ sơ, Dữ liệu (export JSON, clear history confirm, reset settings), Giới thiệu. Lưu <code>damnay:ai:settings</code>; theme áp bằng <code>html[data-ai-theme]</code>, không inline style; shadow modal nhẹ theo theme.</td></tr>
+          <tr><td>R2-4</td><td>Đăng nhập cục bộ thật</td><td><code>auth.js</code> dùng chung (<code>damnay:auth:v1</code>): đăng ký/đăng nhập email + mật khẩu, ẩn/hiện mật khẩu, lỗi validate, đăng xuất, avatar chữ cái đầu; dashboard thay popover <code>NinhChimTo</code> cũ bằng popover auth; AI thêm auth modal + Profile tab trong Settings; Escape trả focus opener.</td></tr>
           <tr><td>UI-1</td><td>Landing + dashboard mới</td><td>Nền đen <code>#050607</code> token black-first; landing console + SVG map + grid SVG; quick-launch 3 thẻ; AI card/module dẫn ra <code>ai.html</code>; <code>#/ai</code> thành hub; giữ studio <code>#/ai/tools</code>.</td></tr>
           <tr><td>UI-2</td><td>Trang AI riêng <code>ai.html</code></td><td>Full-screen kiểu Claude: sidebar lịch sử (search/pin/rename/delete/export/xuất .md), model mock Core Sim/Think/Lite, đính kèm tệp, tools menu, stop/regenerate/edit-resend, Markdown + code copy + bảng, drawer mobile, VI/EN.</td></tr>
           <tr><td>UI-3</td><td>Không nới CSP / không thêm lib</td><td>Giữ static site, <code>style-src 'self'</code>, CDN ghim phiên bản + SRI; <code>[style]</code> = 0; không <code>vendor/</code>.</td></tr>
@@ -186,18 +249,21 @@
           <ul>
             <li>Màu ảnh tham chiếu: <code>#242424</code> — 160.632/160.632 byte điểm ảnh (100%).</li>
             <li><code>[style]</code> + <code>&lt;style&gt;</code> + script inline: <code>0</code> trên <code>/</code>, <code>/dashboard.html</code>, <code>/ai.html</code>.</li>
-            <li>Tràn ngang: 0px ở 320/360/375/390px (AI page + landing).</li>
-            <li><code>ai.css</code>: không khai báo <code>--brand: #</code>, không gradient, không backdrop-blur, bán kính lớn nhất 8px.</li>
-            <li>Toàn bộ selectors/localStorage tương thích test cũ được giữ nguyên (<code>damnay:ai:v1</code>, <code>damnay:ai:model</code>, …).</li>
+            <li>Tràn ngang: 0px ở 320/360/375/390px (AI page + landing + dashboard mobile).</li>
+            <li><code>ai.css</code>: không khai báo <code>--brand: #</code>, không gradient, không backdrop-blur; bo góc 4–8px, <code>999px</code> chỉ cho cụm topbar; shadow nhẹ cho modal/toast.</li>
+            <li>Focus form AI: <code>outline: none</code>, viền hairline <code>--ai-focus</code>; focus a/button trung tính.</li>
+            <li>Settings lưu <code>damnay:ai:settings</code>; auth lưu <code>damnay:auth:v1</code> (mật khẩu chỉ lưu hash cục bộ).</li>
+            <li>Toàn bộ selectors/localStorage tương thích test cũ được giữ nguyên (<code>damnay:ai:v1</code>, <code>damnay:ai:model</code>, <code>damnay:ai-api:v1</code>, …).</li>
           </ul>
         </div>
         <div class="card">
           <h3>Test</h3>
           <ul>
-            <li><code>npm run go</code> → 30/30 test Playwright/Obscura pass.</li>
-            <li>Thêm 2 test cho trang AI: workspace (model, đính kèm, code copy, sidebar search/pin/rename/delete/export) và actions (stop/regenerate/edit, VI↔EN, mobile 320–390).</li>
-            <li>Sửa test particle network: cuộn thẻ <code>.lp-card</code> vào viewport trước khi hit-test vì landing mới dài hơn.</li>
-            <li>Theme test khẳng định token black-first, CSP, CDN+SRI, <code>[style]</code>=0.</li>
+            <li><code>npm run go</code> → 35/35 test Playwright/Obscura pass.</li>
+            <li>Đợt 1 thêm 2 test AI: workspace (model, đính kèm, code copy, sidebar search/pin/rename/delete/export) và actions (stop/regenerate/edit, VI↔EN, mobile 320–390).</li>
+            <li>Đợt 2 thêm 5 test: topbar pill (collapse/search/new-top, nav trim, focus trung tính, mobile fit 390), Settings (tab/theme/language/voice/API/usage/data), persistence sau reload, AI account dialog (register/login/show password/Profile/logout/Escape), dashboard account popover (validation/show password/account card/logout).</li>
+            <li>Cập nhật reset/EN/keyboard/assets test (thêm <code>auth.js</code>), giữ coverage reset demo data (xoá local keys, seed lại, giữ language, giữ key studio).</li>
+            <li>Theme test khẳng định token black-first, CSP, CDN+SRI, <code>[style]</code>=0 trên mọi trang.</li>
           </ul>
         </div>
       </div>
@@ -207,15 +273,16 @@
       <h2><span class="idx">E</span>File đã thay đổi</h2>
       <div class="card">
         <ul>
-          <li><strong>Trang AI:</strong> <code>ai.html</code>, <code>ai.css</code>, <code>ai.js</code> (mới) — giao diện xám than, logic mô phỏng cục bộ.</li>
-          <li><strong>Site:</strong> <code>index.html</code>, <code>dashboard.html</code>, <code>main.css</code>, <code>app.js</code>, <code>landing.js</code>, <code>data.js</code>, <code>i18n.js</code>, <code>icons.js</code> (mới), <code>manifest.json</code>.</li>
-          <li><strong>Test:</strong> <code>tests/obscura.spec.mjs</code> cập nhật + test mới cho <code>ai.html</code>.</li>
-          <li><strong>Tài liệu:</strong> thư mục <code>docs/proposals/black-tech/</code> (ảnh before/after + trang này + <code>DE-XUAT.md</code>).</li>
+          <li><strong>Trang AI:</strong> <code>ai.html</code>, <code>ai.css</code>, <code>ai.js</code> (mới) — giao diện xám than, logic mô phỏng cục bộ; đợt 2 thêm pill topbar, Settings 5 tab, theme Light/Dark/System, auth modal + Profile, Data export/clear/reset.</li>
+          <li><strong>Auth dùng chung:</strong> <code>auth.js</code> (mới) — tài khoản mock cục bộ <code>damnay:auth:v1</code> cho <code>dashboard.html</code> + <code>ai.html</code>.</li>
+          <li><strong>Site:</strong> <code>index.html</code>, <code>dashboard.html</code>, <code>main.css</code>, <code>app.js</code>, <code>landing.js</code>, <code>data.js</code>, <code>i18n.js</code>, <code>icons.js</code> (mới), <code>manifest.json</code>; đợt 2 thêm auth popover dashboard (thay popover profile cũ).</li>
+          <li><strong>Test:</strong> <code>tests/obscura.spec.mjs</code> cập nhật + test mới cho <code>ai.html</code>, Settings/auth/topbar pill.</li>
+          <li><strong>Tài liệu:</strong> thư mục <code>docs/proposals/black-tech/</code> (ảnh before/after + ảnh đợt 2 + trang này + <code>DE-XUAT.md</code>).</li>
         </ul>
       </div>
     </section>
 
-    <p class="foot">Đám Này · Black Tech + AI xám than #242424 · 31/12/2026 · <a href="DE-XUAT.md">DE-XUAT.md</a></p>
+    <p class="foot">Đám Này · Black Tech + AI xám than #242424 (đợt 1 + 2: focus trung tính, pill DeepSeek, Settings, đăng nhập) · 31/12/2026 · <a href="DE-XUAT.md">DE-XUAT.md</a></p>
   </div>
 </body>
 </html>

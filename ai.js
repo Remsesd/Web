@@ -13,7 +13,11 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
-  const KEYS = { ai: "damnay:ai:v1", model: "damnay:ai:model" };
+  const KEYS = {
+    ai: "damnay:ai:v1",
+    model: "damnay:ai:model",
+    settings: "damnay:ai:settings"
+  };
   const MAX_FILES = 3;
   const MAX_FILE_BYTES = 5 * 1024 * 1024;
   const SUGGESTIONS = ["ai.suggestion1", "ai.suggestion2", "ai.suggestion3", "ai.suggestion4"];
@@ -22,6 +26,18 @@
     { id: "core-think", name: "Core Think", delay: 1050, descKey: "ai.model.think.desc" },
     { id: "core-lite", name: "Core Lite", delay: 480, descKey: "ai.model.lite.desc" }
   ];
+  const THEMES = ["light", "dark", "system"];
+  const VOICES = ["off", "vi-female", "vi-male", "en-female", "en-male"];
+  const PROVIDERS = ["deepseek", "openai", "custom"];
+  const SETTINGS_TABS = ["general", "api", "profile", "data", "about"];
+  const DEFAULT_SETTINGS = {
+    theme: "dark",
+    voice: "off",
+    provider: "deepseek",
+    baseUrl: "",
+    apiKey: "",
+    apiModel: ""
+  };
 
   const state = {
     chats: [],
@@ -33,8 +49,17 @@
     search: "",
     openMenuId: null,
     renameId: null,
-    confirmId: null
+    confirmId: null,
+    settings: Object.assign({}, DEFAULT_SETTINGS),
+    settingsTab: "general",
+    settingsKeyVisible: false,
+    authMode: "login",
+    authPassVisible: false,
+    authError: ""
   };
+
+  let settingsReturnFocus = null;
+  let authReturnFocus = null;
 
   /* ----- Small helpers ---------------------------------------------------- */
 
@@ -749,6 +774,7 @@
     refreshHistory();
     refreshMessages(scroll);
     refreshComposer();
+    updateUsage();
   }
 
   /* ----- Language --------------------------------------------------------- */
@@ -781,6 +807,11 @@
     $$("[data-brand-mark]").forEach((el) => {
       el.setAttribute("src", brand.mark);
     });
+    syncCollapseUi();
+    updateAccountUi();
+    refreshSettingsUi();
+    renderProfileSettings();
+    refreshAuthModal();
   }
 
   function switchLang(lang) {
@@ -1082,6 +1113,507 @@
     showToast(t("ai.model.switched", { name: currentModel().name }));
   }
 
+  /* ----- Settings, theme & local account ---------------------------------- */
+
+  function loadSettings() {
+    const raw = readJSON(KEYS.settings);
+    const out = Object.assign({}, DEFAULT_SETTINGS);
+    if (raw && typeof raw === "object") {
+      if (THEMES.includes(raw.theme)) out.theme = raw.theme;
+      if (VOICES.includes(raw.voice)) out.voice = raw.voice;
+      if (PROVIDERS.includes(raw.provider)) out.provider = raw.provider;
+      if (typeof raw.baseUrl === "string") out.baseUrl = raw.baseUrl.slice(0, 240);
+      if (typeof raw.apiKey === "string") out.apiKey = raw.apiKey.slice(0, 240);
+      if (typeof raw.apiModel === "string") out.apiModel = raw.apiModel.slice(0, 80);
+    }
+    return out;
+  }
+
+  function saveSettings() {
+    writeJSON(KEYS.settings, state.settings);
+  }
+
+  function applyTheme() {
+    const theme = THEMES.includes(state.settings.theme) ? state.settings.theme : "dark";
+    document.documentElement.setAttribute("data-ai-theme", theme);
+  }
+
+  function storageBytes() {
+    let bytes = 0;
+    try {
+      [KEYS.ai, KEYS.settings].forEach((key) => {
+        const raw = localStorage.getItem(key);
+        if (raw) bytes += raw.length * 2;
+      });
+    } catch (_) {}
+    return bytes;
+  }
+
+  function updateUsage() {
+    let messages = 0;
+    let files = 0;
+    state.chats.forEach((conv) => {
+      const list = conv.messages || [];
+      messages += list.length;
+      list.forEach((msg) => {
+        if (msg.files && msg.files.length) files += msg.files.length;
+      });
+    });
+    const locale = DN.i18n.getLang() === "vi" ? "vi-VN" : "en-US";
+    const set = (id, value) => {
+      const el = $("#" + id);
+      if (el) el.textContent = value;
+    };
+    set("ai-usage-conversations", state.chats.length.toLocaleString(locale));
+    set("ai-usage-messages", messages.toLocaleString(locale));
+    set("ai-usage-files", files.toLocaleString(locale));
+    set("ai-usage-storage", fmtBytes(storageBytes()));
+  }
+
+  function updateKeyToggle() {
+    const input = $("#ai-set-api-key");
+    const btn = $("#ai-set-key-toggle");
+    if (input) input.type = state.settingsKeyVisible ? "text" : "password";
+    if (btn) {
+      btn.innerHTML = icon(state.settingsKeyVisible ? "eyeOff" : "eye");
+      const label = t(state.settingsKeyVisible ? "ai.settings.hideKey" : "ai.settings.showKey");
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+    }
+  }
+
+  function updateAuthPassToggle() {
+    const input = $("#ai-auth-password");
+    const btn = $("#ai-auth-pass-toggle");
+    if (input) input.type = state.authPassVisible ? "text" : "password";
+    if (btn) {
+      btn.innerHTML = icon(state.authPassVisible ? "eyeOff" : "eye");
+      const label = t(state.authPassVisible ? "auth.hidePassword" : "auth.showPassword");
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+    }
+  }
+
+  function refreshSettingsUi() {
+    $$("[data-set-theme]").forEach((card) => {
+      const active = card.dataset.setTheme === state.settings.theme;
+      card.classList.toggle("is-active", active);
+      card.setAttribute("aria-pressed", String(active));
+    });
+    const voice = $("#ai-set-voice");
+    if (voice) voice.value = state.settings.voice;
+    const provider = $("#ai-set-provider");
+    if (provider) provider.value = state.settings.provider;
+    const baseUrl = $("#ai-set-base-url");
+    if (baseUrl) baseUrl.value = state.settings.baseUrl;
+    const model = $("#ai-set-model");
+    if (model) model.value = state.settings.apiModel;
+    const apiKey = $("#ai-set-api-key");
+    if (apiKey) apiKey.value = state.settings.apiKey;
+    updateKeyToggle();
+    updateAuthPassToggle();
+    updateUsage();
+  }
+
+  function setSettingsTab(tab) {
+    if (!SETTINGS_TABS.includes(tab)) tab = "general";
+    state.settingsTab = tab;
+    $$("[data-set-tab]").forEach((btn) => {
+      const active = btn.dataset.setTab === tab;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+      btn.setAttribute("tabindex", active ? "0" : "-1");
+    });
+    $$("[data-set-pane]").forEach((pane) => {
+      pane.hidden = pane.dataset.setPane !== tab;
+    });
+    if (tab === "api") updateUsage();
+    if (tab === "profile") renderProfileSettings();
+  }
+
+  function openSettings(tab) {
+    const modal = $("#ai-settings-modal");
+    if (!modal) return;
+    const opener = document.activeElement;
+    settingsReturnFocus =
+      opener && typeof opener.focus === "function" && opener.offsetParent !== null
+        ? opener
+        : $('[data-ai="open-settings"]');
+    closeToolsMenu();
+    closeModelMenu();
+    state.settingsKeyVisible = false;
+    const confirm = $("#ai-clear-confirm");
+    if (confirm) confirm.hidden = true;
+    refreshSettingsUi();
+    applyTheme();
+    setSettingsTab(SETTINGS_TABS.includes(tab) ? tab : (state.settingsTab || "general"));
+    renderProfileSettings();
+    modal.hidden = false;
+    const activeTab = $(`[data-set-tab="${state.settingsTab}"]`);
+    if (activeTab) activeTab.focus({ preventScroll: true });
+  }
+
+  function closeSettings(restoreFocus) {
+    const modal = $("#ai-settings-modal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    state.settingsKeyVisible = false;
+    const confirm = $("#ai-clear-confirm");
+    if (confirm) confirm.hidden = true;
+    if (restoreFocus !== false && settingsReturnFocus && typeof settingsReturnFocus.focus === "function") {
+      settingsReturnFocus.focus({ preventScroll: true });
+    }
+    settingsReturnFocus = null;
+  }
+
+  function updateAccountUi() {
+    const btn = $("#ai-account-btn");
+    const account = DN.auth && DN.auth.getAccount ? DN.auth.getAccount() : null;
+    if (btn) {
+      btn.classList.toggle("is-signed-in", !!account);
+      const avatar = $("#ai-account-avatar");
+      if (avatar) avatar.innerHTML = account ? esc(account.initial) : icon("user", "icon icon--sm");
+      const label = $("#ai-account-label");
+      if (label) label.textContent = account ? account.name : t("ai.account.guestHint");
+      const aria = account
+        ? t("ai.account.signedInLabel", { name: account.name })
+        : t("ai.account.loginLabel");
+      btn.setAttribute("aria-label", aria);
+      btn.setAttribute("title", aria);
+    }
+  }
+
+  function renderProfileSettings() {
+    const host = $("#ai-settings-profile");
+    if (!host) return;
+    const account = DN.auth && DN.auth.getAccount ? DN.auth.getAccount() : null;
+    if (account) {
+      host.innerHTML =
+        '<div class="ai-account-card">' +
+          `<span class="ai-avatar ai-avatar--lg" aria-hidden="true">${esc(account.initial)}</span>` +
+          '<div class="ai-account-card__body">' +
+            `<span class="ai-account-card__name">${esc(account.name)}</span>` +
+            `<span class="ai-account-card__email">${esc(account.email)}</span>` +
+            `<p class="ai-set-hint">${esc(t("ai.settings.profileSignedIn"))}</p>` +
+          "</div>" +
+        "</div>" +
+        '<div class="ai-account-actions">' +
+          `<button class="ai-btn ai-btn--danger-outline" type="button" data-ai="account-logout">${icon("logout", "icon icon--sm")}<span>${esc(t("ai.settings.logout"))}</span></button>` +
+        "</div>";
+    } else {
+      host.innerHTML =
+        '<div class="ai-account-card">' +
+          `<span class="ai-avatar ai-avatar--lg" aria-hidden="true">${icon("user", "icon icon--sm")}</span>` +
+          '<div class="ai-account-card__body">' +
+            `<span class="ai-account-card__name">${esc(t("ai.account.guest"))}</span>` +
+            `<span class="ai-account-card__email">${esc(t("ai.account.guestHint"))}</span>` +
+            `<p class="ai-set-hint">${esc(t("ai.settings.profileSignedOut"))}</p>` +
+          "</div>" +
+        "</div>" +
+        '<div class="ai-account-actions">' +
+          `<button class="ai-btn ai-btn--primary" type="button" data-ai="open-auth">${esc(t("ai.settings.login"))}</button>` +
+        "</div>";
+    }
+  }
+
+  function setAuthError(key) {
+    state.authError = key || "";
+    const error = $("#ai-auth-error");
+    if (error) {
+      error.hidden = !key;
+      error.textContent = key ? t(key) : "";
+    }
+  }
+
+  function refreshAuthModal() {
+    const modal = $("#ai-auth-modal");
+    if (!modal) return;
+    const account = DN.auth && DN.auth.getAccount ? DN.auth.getAccount() : null;
+    const tabs = $(".ai-auth-tabs", modal);
+    const sub = $("#ai-auth-sub", modal);
+    const form = $("#ai-auth-form", modal);
+    const signed = $("#ai-auth-signed", modal);
+    const title = $("#ai-auth-title", modal);
+    if (account) {
+      if (tabs) tabs.hidden = true;
+      if (sub) sub.hidden = true;
+      if (form) form.hidden = true;
+      if (signed) signed.hidden = false;
+      if (title) title.textContent = t("ai.account.title");
+      const avatar = $("#ai-auth-signed-avatar", modal);
+      if (avatar) avatar.textContent = account.initial;
+      const name = $("#ai-auth-signed-name", modal);
+      if (name) name.textContent = account.name;
+      const email = $("#ai-auth-signed-email", modal);
+      if (email) email.textContent = account.email;
+      return;
+    }
+    if (tabs) tabs.hidden = false;
+    if (sub) sub.hidden = false;
+    if (form) form.hidden = false;
+    if (signed) signed.hidden = true;
+    const register = state.authMode === "register";
+    if (title) title.textContent = t(register ? "auth.registerTitle" : "auth.loginTitle");
+    if (sub) sub.textContent = t(register ? "auth.registerSub" : "auth.loginSub");
+    const nameField = $("#ai-auth-name-field", modal);
+    if (nameField) nameField.hidden = !register;
+    const submit = $("#ai-auth-submit", modal);
+    if (submit) submit.textContent = t(register ? "auth.submitRegister" : "auth.submitLogin");
+    const pass = $("#ai-auth-password", modal);
+    if (pass) pass.setAttribute("autocomplete", register ? "new-password" : "current-password");
+    $$(".ai-auth-tab", modal).forEach((tab) => {
+      const active = tab.dataset.authMode === state.authMode;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    setAuthError(state.authError);
+    updateAuthPassToggle();
+  }
+
+  function setAuthMode(mode) {
+    if (mode !== "login" && mode !== "register") return;
+    state.authMode = mode;
+    state.authError = "";
+    ["#ai-auth-name", "#ai-auth-email", "#ai-auth-password"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.removeAttribute("aria-invalid");
+    });
+    refreshAuthModal();
+    const next = $(mode === "register" ? "#ai-auth-name" : "#ai-auth-email");
+    if (next) next.focus({ preventScroll: true });
+  }
+
+  function openAuth() {
+    const modal = $("#ai-auth-modal");
+    if (!modal) return;
+    const current = document.activeElement;
+    authReturnFocus =
+      current && typeof current.focus === "function" && current.offsetParent !== null
+        ? current
+        : $("#ai-account-btn");
+    closeToolsMenu();
+    closeModelMenu();
+    state.authError = "";
+    state.authPassVisible = false;
+    state.authMode = "login";
+    ["#ai-auth-name", "#ai-auth-email", "#ai-auth-password"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.removeAttribute("aria-invalid");
+    });
+    refreshAuthModal();
+    modal.hidden = false;
+    const account = DN.auth && DN.auth.getAccount ? DN.auth.getAccount() : null;
+    if (account) {
+      const logout = $('[data-ai="account-logout"]', modal);
+      if (logout) logout.focus({ preventScroll: true });
+    } else {
+      const email = $("#ai-auth-email", modal);
+      if (email) {
+        email.focus({ preventScroll: true });
+        try {
+          email.select();
+        } catch (_) {}
+      }
+    }
+  }
+
+  function closeAuth(restoreFocus) {
+    const modal = $("#ai-auth-modal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    state.authError = "";
+    state.authPassVisible = false;
+    const error = $("#ai-auth-error", modal);
+    if (error) {
+      error.hidden = true;
+      error.textContent = "";
+    }
+    ["#ai-auth-name", "#ai-auth-email", "#ai-auth-password"].forEach((sel) => {
+      const el = $(sel, modal);
+      if (el) el.removeAttribute("aria-invalid");
+    });
+    const pass = $("#ai-auth-password", modal);
+    if (pass) pass.type = "password";
+    if (restoreFocus !== false && authReturnFocus && typeof authReturnFocus.focus === "function") {
+      authReturnFocus.focus({ preventScroll: true });
+    }
+    authReturnFocus = null;
+  }
+
+  function submitAuthForm() {
+    const auth = DN.auth;
+    if (!auth) return;
+    const nameEl = $("#ai-auth-name");
+    const emailEl = $("#ai-auth-email");
+    const passEl = $("#ai-auth-password");
+    const name = nameEl ? nameEl.value : "";
+    const email = emailEl ? emailEl.value : "";
+    const password = passEl ? passEl.value : "";
+    const mode = state.authMode === "register" ? "register" : "login";
+    const result = mode === "register"
+      ? auth.register(name, email, password)
+      : auth.login(email, password);
+    if (!result || !result.ok) {
+      const code = result && result.error ? result.error : "email";
+      const key = "auth.err" + code.charAt(0).toUpperCase() + code.slice(1);
+      setAuthError(key);
+      const targets = { name: nameEl, email: emailEl, password: passEl, exists: emailEl, missing: emailEl, wrong: passEl };
+      const target = targets[code] || emailEl;
+      [nameEl, emailEl, passEl].forEach((el) => {
+        if (el) el.removeAttribute("aria-invalid");
+      });
+      if (target) {
+        target.setAttribute("aria-invalid", "true");
+        target.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (passEl) passEl.value = "";
+    if (nameEl) nameEl.value = "";
+    state.authError = "";
+    closeAuth(true);
+    updateAccountUi();
+    renderProfileSettings();
+    updateUsage();
+    showToast(t(mode === "register" ? "auth.registerDone" : "auth.loginDone"));
+  }
+
+  function logoutAccount() {
+    if (!(DN.auth && DN.auth.getAccount && DN.auth.getAccount())) return;
+    state.authMode = "login";
+    state.authError = "";
+    state.authPassVisible = false;
+    DN.auth.logout();
+    updateAccountUi();
+    renderProfileSettings();
+    const modal = $("#ai-auth-modal");
+    if (modal && !modal.hidden) {
+      refreshAuthModal();
+      const email = $("#ai-auth-email", modal);
+      if (email) email.focus({ preventScroll: true });
+    }
+    showToast(t("auth.logoutDone"));
+  }
+
+  function trapTab(e, root) {
+    const nodes = $$(
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      root
+    ).filter((el) => !el.hidden && el.offsetParent !== null);
+    if (!nodes.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !root.contains(active)) {
+        e.preventDefault();
+        last.focus({ preventScroll: true });
+      }
+    } else if (active === last || !root.contains(active)) {
+      e.preventDefault();
+      first.focus({ preventScroll: true });
+    }
+  }
+
+  function exportAllData() {
+    try {
+      const payload = {
+        app: "damnay-ai",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        model: state.model,
+        settings: Object.assign({}, state.settings, { apiKey: "" }),
+        conversations: state.chats
+      };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "damnay-ai-data.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(t("ai.settings.exported"));
+    } catch (_) {
+      showToast(t("ai.settings.exportFail"));
+    }
+  }
+
+  function clearAllHistory() {
+    if (state.pending) cancelPending();
+    state.chats = [];
+    state.activeId = null;
+    state.editing = null;
+    state.openMenuId = null;
+    state.renameId = null;
+    state.confirmId = null;
+    state.pendingFiles = [];
+    writeJSON(KEYS.ai, { conversations: [] });
+    const confirm = $("#ai-clear-confirm");
+    if (confirm) confirm.hidden = true;
+    refreshAll(true);
+    updateUsage();
+    showToast(t("ai.settings.cleared"));
+    const ask = $('[data-ai="clear-ask"]');
+    if (ask) ask.focus({ preventScroll: true });
+  }
+
+  function resetSettings() {
+    state.settings = Object.assign({}, DEFAULT_SETTINGS);
+    state.settingsKeyVisible = false;
+    saveSettings();
+    applyTheme();
+    refreshSettingsUi();
+    const confirm = $("#ai-clear-confirm");
+    if (confirm) confirm.hidden = true;
+    showToast(t("ai.settings.resetDone"));
+  }
+
+  /* ----- Topbar pill & sidebar collapse ----------------------------------- */
+
+  function syncCollapseUi() {
+    const layout = $("#ai-layout");
+    const btn = $('[data-ai="collapse-list"]');
+    if (!layout || !btn) return;
+    const collapsed = layout.classList.contains("is-list-collapsed");
+    const key = collapsed ? "ai.showHistory" : "ai.hideHistory";
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.setAttribute("aria-label", t(key));
+    btn.setAttribute("title", t(key));
+  }
+
+  function toggleListCollapsed() {
+    const layout = $("#ai-layout");
+    if (!layout) return;
+    layout.classList.toggle("is-list-collapsed");
+    syncCollapseUi();
+  }
+
+  function focusHistorySearch() {
+    const layout = $("#ai-layout");
+    if (layout) {
+      layout.classList.remove("is-list-collapsed");
+      if (window.innerWidth <= 900) {
+        layout.classList.add("is-list-open");
+        const toggle = $(".ai-history-toggle");
+        if (toggle) toggle.setAttribute("aria-expanded", "true");
+      }
+    }
+    syncCollapseUi();
+    closeToolsMenu();
+    closeModelMenu();
+    const search = $("#ai-history-search");
+    if (search) {
+      search.focus({ preventScroll: true });
+      try {
+        search.select();
+      } catch (_) {}
+    }
+  }
+
   /* ----- Events ----------------------------------------------------------- */
 
   function onDocumentClick(e) {
@@ -1090,6 +1622,30 @@
     const langBtn = target.closest(".lang-switch [data-lang]");
     if (langBtn) {
       switchLang(langBtn.dataset.lang);
+      return;
+    }
+
+    const settingsTabBtn = target.closest("[data-set-tab]");
+    if (settingsTabBtn) {
+      setSettingsTab(settingsTabBtn.dataset.setTab);
+      settingsTabBtn.focus({ preventScroll: true });
+      return;
+    }
+
+    const themeCard = target.closest("[data-set-theme]");
+    if (themeCard) {
+      const theme = themeCard.dataset.setTheme;
+      if (!THEMES.includes(theme)) return;
+      state.settings.theme = theme;
+      saveSettings();
+      applyTheme();
+      refreshSettingsUi();
+      return;
+    }
+
+    const authTab = target.closest("[data-auth-mode]");
+    if (authTab) {
+      setAuthMode(authTab.dataset.authMode);
       return;
     }
 
@@ -1217,8 +1773,51 @@
     if (action) {
       const what = action.dataset.ai;
       if (what === "new") return newConversation();
+      if (what === "new-top") return newConversation();
       if (what === "toggle-list") return toggleMobileList();
       if (what === "close-list") return closeMobileList();
+      if (what === "collapse-list") return toggleListCollapsed();
+      if (what === "focus-search") return focusHistorySearch();
+      if (what === "open-settings") return openSettings();
+      if (what === "close-settings") return closeSettings(true);
+      if (what === "toggle-key") {
+        state.settingsKeyVisible = !state.settingsKeyVisible;
+        updateKeyToggle();
+        return;
+      }
+      if (what === "export-all") return exportAllData();
+      if (what === "clear-ask") {
+        const box = $("#ai-clear-confirm");
+        if (box) {
+          box.hidden = false;
+          const yes = $('[data-ai="clear-yes"]');
+          if (yes) yes.focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (what === "clear-no") {
+        const box = $("#ai-clear-confirm");
+        if (box) box.hidden = true;
+        const ask = $('[data-ai="clear-ask"]');
+        if (ask) ask.focus({ preventScroll: true });
+        return;
+      }
+      if (what === "clear-yes") return clearAllHistory();
+      if (what === "reset-settings") return resetSettings();
+      if (what === "open-auth") {
+        const settingsModal = $("#ai-settings-modal");
+        if (settingsModal && !settingsModal.hidden) closeSettings(false);
+        return openAuth();
+      }
+      if (what === "close-auth") return closeAuth(true);
+      if (what === "toggle-auth-pass") {
+        state.authPassVisible = !state.authPassVisible;
+        updateAuthPassToggle();
+        const pass = $("#ai-auth-password");
+        if (pass) pass.focus({ preventScroll: true });
+        return;
+      }
+      if (what === "account-logout") return logoutAccount();
       if (what === "stop") {
         if (!state.pending) return;
         cancelPending();
@@ -1276,6 +1875,11 @@
       if (input) sendMessage(input.value);
       return;
     }
+    if (form.id === "ai-auth-form") {
+      e.preventDefault();
+      submitAuthForm();
+      return;
+    }
     if (form.matches("[data-rename-form]")) {
       e.preventDefault();
       const item = form.closest("[data-conv-item]");
@@ -1299,6 +1903,15 @@
       const area = $("textarea", form);
       commitEdit(area ? area.value : "");
     }
+  }
+
+  function bindSettingField(sel, field, eventName) {
+    const el = $(sel);
+    if (!el) return;
+    el.addEventListener(eventName || "input", () => {
+      state.settings[field] = el.value;
+      saveSettings();
+    });
   }
 
   function bindEvents() {
@@ -1325,6 +1938,21 @@
       });
     }
 
+    bindSettingField("#ai-set-voice", "voice", "change");
+    bindSettingField("#ai-set-provider", "provider", "change");
+    bindSettingField("#ai-set-base-url", "baseUrl", "input");
+    bindSettingField("#ai-set-api-key", "apiKey", "input");
+    bindSettingField("#ai-set-model", "apiModel", "input");
+
+    if (DN.auth && typeof DN.auth.subscribe === "function") {
+      DN.auth.subscribe(() => {
+        updateAccountUi();
+        renderProfileSettings();
+        refreshAuthModal();
+        updateUsage();
+      });
+    }
+
     const fileInput = $("#ai-file");
     if (fileInput) {
       fileInput.addEventListener("change", () => {
@@ -1338,6 +1966,26 @@
     }
 
     document.addEventListener("keydown", (e) => {
+      const authModal = $("#ai-auth-modal");
+      if (authModal && !authModal.hidden) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeAuth(true);
+        } else if (e.key === "Tab") {
+          trapTab(e, authModal);
+        }
+        return;
+      }
+      const settingsModal = $("#ai-settings-modal");
+      if (settingsModal && !settingsModal.hidden) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeSettings(true);
+        } else if (e.key === "Tab") {
+          trapTab(e, settingsModal);
+        }
+        return;
+      }
       if (e.key === "Escape") {
         const modelMenu = $("#ai-model-menu");
         const toolsMenu = $("#ai-tools-menu");
@@ -1378,6 +2026,8 @@
   function boot() {
     state.chats = loadChats();
     state.model = loadModel();
+    state.settings = loadSettings();
+    applyTheme();
     const latest = state.chats.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0];
     state.activeId = latest ? latest.id : null;
     applyStaticI18n();

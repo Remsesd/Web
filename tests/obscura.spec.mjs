@@ -47,6 +47,19 @@ async function chooseFile(page, selector, options) {
 const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=';
 
+// Registers a local account through the dashboard account popover. The popover
+// stays open afterwards, signed in, with the reset-demo-data controls visible.
+async function registerLocalAccount(page, name = 'NinhChimTo', email = 'ninh@example.com', password = 'secret123') {
+  await jsClick(page.locator('#profile-trigger'));
+  await expect(page.locator('#profile-pop')).toBeVisible();
+  await jsClick(page.locator('#profile-pop [data-auth-mode="register"]'));
+  await page.locator('#dash-auth-name').fill(name);
+  await page.locator('#dash-auth-email').fill(email);
+  await page.locator('#dash-auth-password').fill(password);
+  await jsClick(page.locator('#profile-pop .auth-submit'));
+  await expect(page.locator('#profile-pop [data-auth="logout"]')).toBeVisible();
+}
+
 test('dashboard home: shell, catalog, ecosystem overview and real CTA click', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/dashboard.html');
@@ -627,6 +640,382 @@ test('AI page actions: stop, regenerate, edit-and-resend, language switch and mo
   expect(errors).toEqual([]);
 });
 
+test('AI topbar pill: collapse/search/new, trimmed nav, neutral focus, mobile fit', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/ai.html');
+
+  // Compact action pill on the topbar; one new-conversation control per kind.
+  await expect(page.locator('.ai-topbar .ai-pill')).toBeVisible();
+  await expect(page.locator('.ai-topbar [data-ai="collapse-list"]')).toBeVisible();
+  await expect(page.locator('.ai-topbar [data-ai="focus-search"]')).toBeVisible();
+  await expect(page.locator('.ai-topbar [data-ai="new-top"]')).toBeVisible();
+  await expect(page.locator('[data-ai="new"]')).toHaveCount(1);
+  await expect(page.locator('[data-ai="new-top"]')).toHaveCount(1);
+  await expect(page.locator('.ai-topbar__link')).toHaveCount(0);
+  await expect(page.locator('.ai-topbar .lang-switch')).toHaveCount(0);
+  await expect(page.locator('.lang-switch')).toHaveCount(1);
+  await expect(page.locator('[data-ai="open-settings"]')).toBeVisible();
+  await expect(page.locator('#ai-account-btn')).toBeVisible();
+
+  // Sidebar navigation is trimmed to the Image & video studio.
+  await expect(page.locator('.ai-list__nav a')).toHaveCount(1);
+  await expect(page.locator('.ai-list__nav a')).toHaveAttribute('href', 'dashboard.html#/ai/tools');
+  await expect(page.locator('.ai-list__nav')).not.toContainText('Trang chủ');
+  await expect(page.locator('.ai-list__nav')).not.toContainText('Dashboard');
+
+  // Collapse hides the sidebar on desktop; search re-expands and focuses the field.
+  await expect(page.locator('#ai-list')).toBeVisible();
+  await jsClick(page.locator('[data-ai="collapse-list"]'));
+  await expect(page.locator('#ai-layout')).toHaveClass(/is-list-collapsed/);
+  await expect(page.locator('#ai-list')).toBeHidden();
+  await expect(page.locator('[data-ai="collapse-list"]')).toHaveAttribute('aria-expanded', 'false');
+  await jsClick(page.locator('[data-ai="focus-search"]'));
+  await expect(page.locator('#ai-layout')).not.toHaveClass(/is-list-collapsed/);
+  await expect(page.locator('#ai-list')).toBeVisible();
+  await expect(page.locator('#ai-history-search')).toBeFocused();
+
+  // Chat/search focus stays neutral grey - no blue ring on fields or wrappers.
+  for (const selector of ['#ai-history-search', '#ai-input']) {
+    const style = await page.locator(selector).evaluate((el) => {
+      el.focus();
+      const cs = getComputedStyle(el);
+      return { outline: cs.outlineStyle, color: cs.outlineColor };
+    });
+    expect(style.outline === 'none' || style.outline === '').toBe(true);
+    expect(style.color).not.toMatch(/77,\s*159,\s*255/);
+  }
+  const wrapperColors = await page.evaluate(() => ({
+    search: getComputedStyle(document.querySelector('.ai-search')).borderColor,
+    composer: getComputedStyle(document.querySelector('#ai-form')).borderColor,
+  }));
+  expect(wrapperColors.search).not.toMatch(/77,\s*159,\s*255/);
+  expect(wrapperColors.composer).not.toMatch(/77,\s*159,\s*255/);
+
+  // Topbar new-chat control starts a clean conversation.
+  await page.locator('.suggestion').nth(0).click();
+  await expect(page.locator('.ai-conv')).toHaveCount(1);
+  await jsClick(page.locator('[data-ai="new-top"]'));
+  await expect(page.locator('.ai-empty')).toBeVisible();
+  await expect(page.locator('#ai-chat-title')).toHaveText('Cuộc trò chuyện mới');
+
+  // Mobile widths: topbar fits the viewport and keeps the history toggle.
+  for (const width of [320, 360, 375, 390]) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.waitForTimeout(60);
+    const box = await page.evaluate(() => {
+      const bar = document.querySelector('.ai-topbar').getBoundingClientRect();
+      const rects = Array.from(document.querySelectorAll('.ai-topbar > *, .ai-topbar__actions > *, .ai-topbar .ai-pill > *'))
+        .filter((el) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0)
+        .map((el) => el.getBoundingClientRect());
+      return {
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        barLeft: bar.left,
+        barRight: bar.right,
+        minLeft: Math.min(...rects.map((r) => r.left)),
+        maxRight: Math.max(...rects.map((r) => r.right)),
+      };
+    });
+    expect(box.overflow, `overflow at ${width}`).toBeLessThanOrEqual(1);
+    expect(box.barLeft).toBeGreaterThanOrEqual(-0.5);
+    expect(box.barRight).toBeLessThanOrEqual(width + 0.5);
+    expect(box.minLeft).toBeGreaterThanOrEqual(-1);
+    expect(box.maxRight).toBeLessThanOrEqual(width + 1);
+    await expect(page.locator('.ai-history-toggle')).toBeVisible();
+    await expect(page.locator('.ai-topbar .ai-pill')).toBeVisible();
+    if (width === 320) {
+      await expect(page.locator('.ai-topbar [data-ai="collapse-list"]')).toBeHidden();
+    }
+  }
+  await expect(page.locator('.ai-history-toggle')).toBeVisible();
+  await jsClick(page.locator('.ai-history-toggle'));
+  await expect(page.locator('#ai-layout')).toHaveClass(/is-list-open/);
+  await expect(page.locator('.ai-history-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await jsClick(page.locator('.ai-pill [data-ai="focus-search"]'));
+  await expect(page.locator('#ai-history-search')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('AI settings: tabs, appearance, language, voice, API, usage & local data actions', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/ai.html');
+
+  // Local data so usage stats have something to count.
+  await page.locator('.suggestion').nth(0).click();
+  await expect(page.locator('.msg--bot:not(.msg--typing) .msg__bubble')).toHaveCount(1);
+
+  await expect(page.locator('html')).toHaveAttribute('data-ai-theme', 'dark');
+  await page.locator('[data-ai="open-settings"]').focus();
+  await jsClick(page.locator('[data-ai="open-settings"]'));
+  await expect(page.locator('#ai-settings-modal')).toBeVisible();
+  await expect(page.locator('#ai-settings-title')).toHaveText('Cài đặt');
+  await expect(page.locator('.ai-settings__tab')).toHaveCount(5);
+  await expect(page.locator('#ai-set-pane-general')).toBeVisible();
+  await expect(page.locator('.ai-theme-card')).toHaveCount(3);
+
+  // Theme light/system/dark via data-ai-theme on <html> (never inline styles).
+  await jsClick(page.locator('[data-set-theme="light"]'));
+  await expect(page.locator('html')).toHaveAttribute('data-ai-theme', 'light');
+  await expect(page.locator('[data-set-theme="light"]')).toHaveAttribute('aria-pressed', 'true');
+  let bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg).toBe('rgb(247, 247, 245)');
+  expect(await page.evaluate(() => document.documentElement.getAttribute('style'))).toBeNull();
+  await jsClick(page.locator('[data-set-theme="system"]'));
+  await expect(page.locator('html')).toHaveAttribute('data-ai-theme', 'system');
+  let settings = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai:settings')));
+  expect(settings.theme).toBe('system');
+  await jsClick(page.locator('[data-set-theme="dark"]'));
+  await expect(page.locator('html')).toHaveAttribute('data-ai-theme', 'dark');
+  bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg).toBe('rgb(36, 36, 36)');
+
+  // Language lives inside Settings (VI/EN).
+  await jsClick(page.locator('#ai-set-pane-general .lang-switch button[data-lang="en"]'));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#ai-settings-title')).toHaveText('Settings');
+  await expect(page.locator('#ai-set-tab-general')).toContainText('General');
+  await jsClick(page.locator('#ai-set-pane-general .lang-switch button[data-lang="vi"]'));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(page.locator('#ai-settings-title')).toHaveText('Cài đặt');
+
+  // Voice select persists.
+  await page.locator('#ai-set-voice').selectOption('vi-male');
+  settings = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai:settings')));
+  expect(settings.voice).toBe('vi-male');
+
+  // API tab: provider/base URL/key/model + masked key + usage stats.
+  await jsClick(page.locator('[data-set-tab="api"]'));
+  await expect(page.locator('#ai-set-pane-api')).toBeVisible();
+  await page.locator('#ai-set-provider').selectOption('custom');
+  await page.locator('#ai-set-base-url').fill('https://example.test/v1');
+  await page.locator('#ai-set-model').fill('demo-model');
+  await page.locator('#ai-set-api-key').fill('sk-local-demo-key');
+  await expect(page.locator('#ai-set-api-key')).toHaveAttribute('type', 'password');
+  await jsClick(page.locator('[data-ai="toggle-key"]'));
+  await expect(page.locator('#ai-set-api-key')).toHaveAttribute('type', 'text');
+  await expect(page.locator('[data-ai="toggle-key"]')).toHaveAttribute('aria-label', 'Ẩn khóa');
+  await jsClick(page.locator('[data-ai="toggle-key"]'));
+  await expect(page.locator('#ai-set-api-key')).toHaveAttribute('type', 'password');
+  settings = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai:settings')));
+  expect(settings.provider).toBe('custom');
+  expect(settings.baseUrl).toBe('https://example.test/v1');
+  expect(settings.apiKey).toBe('sk-local-demo-key');
+  expect(settings.apiModel).toBe('demo-model');
+  await expect(page.locator('#ai-usage-conversations')).toHaveText('1');
+  await expect(page.locator('#ai-usage-messages')).toHaveText('2');
+  await expect(page.locator('#ai-usage-files')).toHaveText('0');
+  await expect(page.locator('#ai-usage-storage')).not.toHaveText('0 B');
+  expect(await page.evaluate(() => localStorage.getItem('damnay:ai-api:v1'))).toBeNull();
+
+  // Data tab: export, clear history confirm/cancel, reset settings.
+  await jsClick(page.locator('[data-set-tab="data"]'));
+  await expect(page.locator('#ai-set-pane-data')).toBeVisible();
+  await jsClick(page.locator('[data-ai="export-all"]'));
+  await expect(page.locator('#toast')).toContainText(/Đã xuất dữ liệu|Không thể xuất dữ liệu/);
+  await jsClick(page.locator('[data-ai="clear-ask"]'));
+  await expect(page.locator('#ai-clear-confirm')).toBeVisible();
+  await jsClick(page.locator('[data-ai="clear-no"]'));
+  await expect(page.locator('#ai-clear-confirm')).toBeHidden();
+  await expect(page.locator('.ai-conv')).toHaveCount(1);
+  await jsClick(page.locator('[data-ai="clear-ask"]'));
+  await jsClick(page.locator('[data-ai="clear-yes"]'));
+  await expect(page.locator('.ai-conv')).toHaveCount(0);
+  await expect(page.locator('.ai-empty')).toBeVisible();
+  await expect(page.locator('#toast')).toContainText('Đã xoá toàn bộ lịch sử');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai:v1')).conversations)).toEqual([]);
+
+  // About tab links.
+  await jsClick(page.locator('[data-set-tab="about"]'));
+  await expect(page.locator('#ai-set-pane-about')).toBeVisible();
+  await expect(page.locator('.ai-about__links a')).toHaveCount(3);
+
+  // Reset settings restores defaults and dark theme.
+  await jsClick(page.locator('[data-set-tab="data"]'));
+  await jsClick(page.locator('[data-ai="reset-settings"]'));
+  await expect(page.locator('#toast')).toContainText('Đã đặt lại cài đặt');
+  await expect(page.locator('html')).toHaveAttribute('data-ai-theme', 'dark');
+  settings = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:ai:settings')));
+  expect(settings).toEqual({ theme: 'dark', voice: 'off', provider: 'deepseek', baseUrl: '', apiKey: '', apiModel: '' });
+  await expect(page.locator('#ai-set-voice')).toHaveValue('off');
+
+  // Escape closes Settings and restores focus to the gear trigger that opened it.
+  await page.locator('#ai-set-tab-general').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#ai-settings-modal')).toBeHidden();
+  await expect(page.locator('[data-ai="open-settings"]')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('AI settings persist after reload: theme, language, voice, API fields', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/ai.html');
+  await jsClick(page.locator('[data-ai="open-settings"]'));
+  await jsClick(page.locator('[data-set-theme="light"]'));
+  await jsClick(page.locator('#ai-set-pane-general .lang-switch button[data-lang="en"]'));
+  await page.locator('#ai-set-voice').selectOption('en-female');
+  await jsClick(page.locator('[data-set-tab="api"]'));
+  await page.locator('#ai-set-provider').selectOption('openai');
+  await page.locator('#ai-set-api-key').fill('sk-persist');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-ai-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 247, 245)');
+  await expect(page.locator('[data-ai="new"]')).toContainText('New conversation');
+
+  await jsClick(page.locator('[data-ai="open-settings"]'));
+  await expect(page.locator('#ai-settings-title')).toHaveText('Settings');
+  await expect(page.locator('[data-set-tab="general"]')).toContainText('General');
+  await expect(page.locator('#ai-set-voice')).toHaveValue('en-female');
+  await expect(page.locator('[data-set-theme="light"]')).toHaveAttribute('aria-pressed', 'true');
+  await jsClick(page.locator('[data-set-tab="api"]'));
+  await expect(page.locator('#ai-set-provider')).toHaveValue('openai');
+  await expect(page.locator('#ai-set-api-key')).toHaveValue('sk-persist');
+  await expect(page.locator('#ai-set-api-key')).toHaveAttribute('type', 'password');
+  expect(errors).toEqual([]);
+});
+
+test('AI account dialog: register, show password, profile tab, logout & Escape focus', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/ai.html');
+  await expect(page.locator('#ai-account-btn')).not.toHaveClass(/is-signed-in/);
+  await expect(page.locator('#ai-account-label')).toHaveText('Đăng nhập cục bộ');
+
+  await jsClick(page.locator('#ai-account-btn'));
+  await expect(page.locator('#ai-auth-modal')).toBeVisible();
+  await expect(page.locator('#ai-auth-email')).toBeFocused();
+  await expect(page.locator('#ai-auth-password')).toHaveAttribute('type', 'password');
+  await jsClick(page.locator('[data-ai="toggle-auth-pass"]'));
+  await expect(page.locator('#ai-auth-password')).toHaveAttribute('type', 'text');
+  await jsClick(page.locator('[data-ai="toggle-auth-pass"]'));
+  await expect(page.locator('#ai-auth-password')).toHaveAttribute('type', 'password');
+
+  // Unknown account error.
+  await page.locator('#ai-auth-email').fill('nobody@example.com');
+  await page.locator('#ai-auth-password').fill('secret123');
+  await jsClick(page.locator('#ai-auth-submit'));
+  await expect(page.locator('#ai-auth-error')).toContainText('Không tìm thấy tài khoản');
+  await expect(page.locator('#ai-auth-email')).toHaveAttribute('aria-invalid', 'true');
+
+  // Register validation, then success.
+  await jsClick(page.locator('[data-auth-mode="register"]'));
+  await expect(page.locator('#ai-auth-name-field')).toBeVisible();
+  await page.locator('#ai-auth-name').fill('Minh');
+  await page.locator('#ai-auth-email').fill('minh@example.com');
+  await page.locator('#ai-auth-password').fill('123');
+  await jsClick(page.locator('#ai-auth-submit'));
+  await expect(page.locator('#ai-auth-error')).toContainText('Mật khẩu cần ít nhất 6 ký tự');
+  await page.locator('#ai-auth-password').fill('secret123');
+  await jsClick(page.locator('#ai-auth-submit'));
+  await expect(page.locator('#ai-auth-modal')).toBeHidden();
+  await expect(page.locator('#toast')).toContainText('Đã tạo tài khoản');
+  await expect(page.locator('#ai-account-btn')).toHaveClass(/is-signed-in/);
+  await expect(page.locator('#ai-account-label')).toHaveText('Minh');
+  await expect(page.locator('#ai-account-avatar')).toHaveText('MI');
+  const authStore = await page.evaluate(() => JSON.parse(localStorage.getItem('damnay:auth:v1')));
+  expect(authStore.active).toBe('minh@example.com');
+  expect(authStore.accounts[0].passHash).not.toBe('secret123');
+
+  // Profile tab mirrors the account and can sign out.
+  await jsClick(page.locator('[data-ai="open-settings"]'));
+  await jsClick(page.locator('[data-set-tab="profile"]'));
+  await expect(page.locator('#ai-set-pane-profile')).toContainText('Minh');
+  await expect(page.locator('#ai-set-pane-profile')).toContainText('minh@example.com');
+  await jsClick(page.locator('#ai-settings-profile [data-ai="account-logout"]'));
+  await expect(page.locator('#ai-settings-profile')).toContainText('Chưa đăng nhập');
+  await expect(page.locator('#ai-account-btn')).not.toHaveClass(/is-signed-in/);
+  await expect(page.locator('#ai-account-label')).toHaveText('Đăng nhập cục bộ');
+
+  // Login from Profile opens the auth dialog; then Escape returns focus to the account button.
+  await jsClick(page.locator('#ai-settings-profile [data-ai="open-auth"]'));
+  await expect(page.locator('#ai-settings-modal')).toBeHidden();
+  await expect(page.locator('#ai-auth-modal')).toBeVisible();
+  await page.locator('#ai-auth-email').fill('minh@example.com');
+  await page.locator('#ai-auth-password').fill('secret123');
+  await jsClick(page.locator('#ai-auth-submit'));
+  await expect(page.locator('#ai-auth-modal')).toBeHidden();
+  await expect(page.locator('#ai-account-label')).toHaveText('Minh');
+  await jsClick(page.locator('#ai-account-btn'));
+  await expect(page.locator('#ai-auth-modal')).toBeVisible();
+  await expect(page.locator('#ai-auth-signed')).toContainText('minh@example.com');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#ai-auth-modal')).toBeHidden();
+  await expect(page.locator('#ai-account-btn')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('dashboard account popover: validation, password toggle, account card and logout', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/dashboard.html');
+  await expect(page.locator('#profile-pop')).toBeHidden();
+  await expect(page.locator('#profile-trigger-label')).toHaveText('Đăng nhập');
+  await jsClick(page.locator('#profile-trigger'));
+  await expect(page.locator('#profile-pop')).toBeVisible();
+
+  // Old founder popover and outbound profile links are gone.
+  await expect(page.locator('#profile-pop .profile-links')).toHaveCount(0);
+  await expect(page.locator('#profile-pop')).not.toContainText('NinhChimTo');
+  await expect(page.locator('#profile-pop .auth-tab')).toHaveCount(2);
+  await expect(page.locator('#profile-pop .auth-tab.is-active')).toContainText('Đăng nhập');
+  await expect(page.locator('#dash-auth-email')).toBeFocused();
+
+  // Show/hide password without losing the typed value.
+  await page.locator('#dash-auth-password').fill('secret123');
+  await expect(page.locator('#dash-auth-password')).toHaveAttribute('type', 'password');
+  await jsClick(page.locator('#profile-pop [data-auth-pass-toggle]'));
+  await expect(page.locator('#dash-auth-password')).toHaveAttribute('type', 'text');
+  await jsClick(page.locator('#profile-pop [data-auth-pass-toggle]'));
+  await expect(page.locator('#dash-auth-password')).toHaveAttribute('type', 'password');
+
+  // Invalid email feedback marks the field and keeps values.
+  await page.locator('#dash-auth-email').fill('not-an-email');
+  await jsClick(page.locator('#profile-pop .auth-submit'));
+  await expect(page.locator('#profile-pop .auth-error')).toBeVisible();
+  await expect(page.locator('#profile-pop .auth-error')).toContainText('Email không hợp lệ');
+  await expect(page.locator('#dash-auth-email')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#dash-auth-email')).toHaveValue('not-an-email');
+  await expect(page.locator('#dash-auth-password')).toHaveValue('secret123');
+
+  // Register validation + success.
+  await jsClick(page.locator('#profile-pop [data-auth-mode="register"]'));
+  await expect(page.locator('#dash-auth-name')).toBeVisible();
+  await page.locator('#dash-auth-name').fill('NinhChimTo');
+  await page.locator('#dash-auth-email').fill('ninh@example.com');
+  await page.locator('#dash-auth-password').fill('123');
+  await jsClick(page.locator('#profile-pop .auth-submit'));
+  await expect(page.locator('#profile-pop .auth-error')).toContainText('Mật khẩu cần ít nhất 6 ký tự');
+  await page.locator('#dash-auth-password').fill('secret123');
+  await jsClick(page.locator('#profile-pop .auth-submit'));
+  await expect(page.locator('#profile-pop .profile-card__name')).toHaveText('NinhChimTo');
+  await expect(page.locator('#profile-pop')).toContainText('ninh@example.com');
+  await expect(page.locator('#profile-trigger-label')).toHaveText('NinhChimTo');
+  await expect(page.locator('#profile-trigger-avatar')).toHaveText('NT');
+  await expect(page.locator('#profile-trigger')).toHaveClass(/is-signed-in/);
+  await expect(page.locator('#toast')).toContainText('Đã tạo tài khoản');
+
+  // Logout returns to the auth form; wrong password then correct login.
+  await jsClick(page.locator('#profile-pop [data-auth="logout"]'));
+  await expect(page.locator('#profile-trigger')).not.toHaveClass(/is-signed-in/);
+  await expect(page.locator('#profile-trigger-label')).toHaveText('Đăng nhập');
+  await expect(page.locator('#dash-auth-email')).toBeVisible();
+  await page.locator('#dash-auth-email').fill('ninh@example.com');
+  await page.locator('#dash-auth-password').fill('wrongpass');
+  await jsClick(page.locator('#profile-pop .auth-submit'));
+  await expect(page.locator('#profile-pop .auth-error')).toContainText('Mật khẩu không đúng');
+  await page.locator('#dash-auth-password').fill('secret123');
+  await jsClick(page.locator('#profile-pop .auth-submit'));
+  await expect(page.locator('#profile-pop .profile-card__name')).toHaveText('NinhChimTo');
+
+  // Session persists after reload and the reset box stays available when signed in.
+  await page.reload();
+  await expect(page.locator('#profile-trigger')).toHaveClass(/is-signed-in/);
+  await expect(page.locator('#profile-trigger-label')).toHaveText('NinhChimTo');
+  await jsClick(page.locator('#profile-trigger'));
+  await expect(page.locator('#profile-pop .profile-card__name')).toHaveText('NinhChimTo');
+  await expect(page.locator('#profile-pop [data-reset="ask"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 // Local mock of an OpenAI-compatible image/video API for the BYOK studio tests.
 function startStudioMock() {
   const hits = [];
@@ -874,8 +1263,8 @@ test('AI studio: root-array models, reset keeps key, cancel stops video polling'
     await expect(page.locator('#studio-image-model')).toHaveValue('flux-dev');
     await expect(page.locator('#studio-video-model')).toHaveValue('sora-2');
 
-    // Reset demo data from the profile popover keeps the saved API connection.
-    await jsClick(page.locator('#profile-trigger'));
+    // Reset demo data from the account popover keeps the saved API connection.
+    await registerLocalAccount(page);
     await expect(page.locator('#profile-pop')).toBeVisible();
     await jsClick(page.locator('#profile-pop [data-reset="ask"]'));
     await jsClick(page.locator('#profile-pop [data-reset="confirm"]'));
@@ -1133,7 +1522,7 @@ test('reset demo data: clears local keys, restores seeds, keeps language', async
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
-  await jsClick(page.locator('#profile-trigger'));
+  await registerLocalAccount(page, 'NinhChimTo');
   await expect(page.locator('#profile-pop')).toBeVisible();
   await expect(page.locator('#profile-pop .profile-card__name')).toHaveText('NinhChimTo');
   await jsClick(page.locator('#profile-pop [data-reset="ask"]'));
@@ -1236,7 +1625,7 @@ test('keyboard: skip link, "/" search, Escape focus restore, catalog drawer focu
 
   await jsClick(page.locator('#profile-trigger'));
   await expect(page.locator('#profile-pop')).toBeVisible();
-  await expect(page.locator('#profile-pop a').first()).toBeFocused();
+  await expect(page.locator('#dash-auth-email')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('#profile-pop')).toBeHidden();
   await expect(page.locator('#profile-trigger')).toBeFocused();
@@ -1372,7 +1761,7 @@ test('assets & console: all routes load with no errors, failed requests or CSP v
   expect(manifest.background_color).toBe('#050607');
   expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
   const assets = await page.evaluate(async () => {
-    const urls = ['logo/mark.svg', 'logo/icon-192.png', 'logo/icon-512.png', 'brand.js', 'i18n.js', 'data.js', 'game.js', 'media.js', 'app.js', 'landing.js', 'icons.js', 'ai.js', 'ai.html', 'ai.css', 'dashboard.html', 'index.html', 'media/samples/meme-1.svg', 'media/samples/meme-2.svg', 'media/samples/meme-3.svg', 'media/samples/chime.wav'];
+    const urls = ['logo/mark.svg', 'logo/icon-192.png', 'logo/icon-512.png', 'brand.js', 'i18n.js', 'data.js', 'game.js', 'media.js', 'auth.js', 'app.js', 'landing.js', 'icons.js', 'ai.js', 'ai.html', 'ai.css', 'dashboard.html', 'index.html', 'media/samples/meme-1.svg', 'media/samples/meme-2.svg', 'media/samples/meme-3.svg', 'media/samples/chime.wav'];
     const out = {};
     for (const u of urls) {
       const r = await fetch(u);
@@ -1602,7 +1991,7 @@ test('media: audio seed + upload, reset clears uploaded media and restores seeds
   await expect(page.locator('#media-count')).toHaveText('2 mục');
 
   // Reset demo data also clears uploaded media and restores the sample seed.
-  await jsClick(page.locator('#profile-trigger'));
+  await registerLocalAccount(page);
   await jsClick(page.locator('#profile-pop [data-reset="ask"]'));
   await jsClick(page.locator('#profile-pop [data-reset="confirm"]'));
   await expect(page.locator('#toast')).toContainText('Đã đặt lại dữ liệu mẫu');
