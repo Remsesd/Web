@@ -86,10 +86,9 @@
   }
 
   /* Scroll-reveal entrance: sections and cards slide in once as they enter
-     the viewport. Above-the-fold items use a CSS-only entrance; below-the-fold
-     items are driven by GSAP + ScrollTrigger, which only touches inline styles
-     once they scroll into view (so the initial page stays free of inline
-     style attributes). Skipped entirely for reduced-motion users. */
+     the viewport. Pure CSS classes + IntersectionObserver, so there is no
+     per-scroll JS work and the page stays free of inline style attributes.
+     Skipped entirely for reduced-motion users. */
   function setupReveal() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const targets = $$(".lp-hero__copy, .lp-now, .lp-stats, .lp-ai-show__copy, .lp-ai-show__mock, .lp-group__head, .lp-stack__head, .lp-stack__item, .lp-about__copy, .lp-facts, .lp-contact > div, .lp-cards .lp-card, .lp-group__note");
@@ -119,58 +118,32 @@
 
     cssReveal(above);
 
-    if (!below.length) return;
-    const gsap = window.gsap;
-    const ScrollTrigger = window.ScrollTrigger;
-    const canGsap =
-      gsap &&
-      ScrollTrigger &&
-      typeof gsap.registerPlugin === "function" &&
-      typeof gsap.fromTo === "function" &&
-      typeof ScrollTrigger.create === "function";
-    if (!canGsap) {
-      cssReveal(below);
-      return;
-    }
-
-    gsap.registerPlugin(ScrollTrigger);
-    const seen = new Map();
-    below.forEach((el) => {
-      const parent = el.parentElement;
-      const idx = parent ? seen.get(parent) || 0 : 0;
-      if (parent) seen.set(parent, idx + 1);
-      el.classList.add("lp-gsap-pending");
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top 90%",
-        once: true,
-        onEnter: () => {
-          el.classList.remove("lp-gsap-pending");
-          gsap.fromTo(
-            el,
-            { opacity: 0, y: 16 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.55,
-              ease: "power2.out",
-              delay: Math.min(idx * 0.055, 0.33),
-              onComplete: () => {
-                if (typeof gsap.set === "function") gsap.set(el, { clearProps: "opacity,transform" });
-                if (!el.getAttribute("style") || !el.getAttribute("style").trim()) el.removeAttribute("style");
-              }
-            }
-          );
-        }
-      });
-    });
+    if (!below.length || typeof window.IntersectionObserver !== "function") return;
+    below.forEach((el) => el.classList.add("lp-reveal"));
+    const io = new window.IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          io.unobserve(el);
+          el.classList.add("is-in");
+          window.setTimeout(() => {
+            el.classList.remove("lp-reveal", "is-in");
+          }, 1200);
+        });
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.01 }
+    );
+    below.forEach((el) => io.observe(el));
   }
 
-  /* 3D tilt on landing cards via vanilla-tilt. Instantiated lazily on the
-     first pointerenter and destroyed on pointerleave so the initial page has
-     no inline style attributes and reduced-motion/coarse pointers skip it. */
+  /* Optional 3D tilt on landing cards via vanilla-tilt. Skipped on low-power
+     devices (Celeron/Pentium, Data Saver) where the CSS hover lift is enough.
+     Instantiated lazily on the first pointerenter and destroyed on leave so
+     the initial page stays free of inline style attributes. */
   function setupTilt() {
     if (typeof window.VanillaTilt !== "function") return;
+    if (window.DN && window.DN.lowPower) return;
     const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const coarse = () => window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches;
     $$(".lp-card").forEach((card) => {

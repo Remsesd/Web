@@ -1720,10 +1720,10 @@ window.DN = window.DN || {};
     },
     t(key, vars) {
       const table = dict[current] || dict.vi;
-      let value = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
-      if (value === null) {
-        if (Object.prototype.hasOwnProperty.call(dict.vi, key)) {
-          value = dict.vi[key];
+      let value = table[key];
+      if (value === undefined) {
+        value = dict.vi[key];
+        if (value !== undefined) {
           console.warn(`[i18n] Missing key "${key}" for "${current}"`);
         } else {
           console.warn(`[i18n] Unknown key "${key}"`);

@@ -63,10 +63,10 @@
 
   /* ----- Small helpers ---------------------------------------------------- */
 
+  const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
   function esc(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => (
-      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
-    ));
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ESC_MAP[ch]);
   }
 
   function normText(value) {
@@ -196,6 +196,7 @@
 
   function saveChats() {
     writeJSON(KEYS.ai, { conversations: state.chats });
+    searchCache = new WeakMap();
   }
 
   function loadModel() {
@@ -629,12 +630,22 @@
     return "older";
   }
 
-  function matchesSearch(conv, normalizedQuery) {
-    if (!normalizedQuery) return true;
+  let searchCache = new WeakMap();
+
+  function convHaystack(conv) {
+    let hay = searchCache.get(conv);
+    if (hay !== undefined) return hay;
     const body = conv.messages
       .map((m) => (m.role === "user" ? m.text : ruleReply(m.rule)))
       .join(" ");
-    return normText(`${chatTitle(conv)} ${body}`).includes(normalizedQuery);
+    hay = normText(`${chatTitle(conv)} ${body}`);
+    searchCache.set(conv, hay);
+    return hay;
+  }
+
+  function matchesSearch(conv, normalizedQuery) {
+    if (!normalizedQuery) return true;
+    return convHaystack(conv).includes(normalizedQuery);
   }
 
   function renderHistoryHtml() {
@@ -818,6 +829,7 @@
     if (lang !== "vi" && lang !== "en") return;
     if (DN.i18n.getLang() === lang) return;
     DN.i18n.setLang(lang, true);
+    searchCache = new WeakMap();
     state.openMenuId = null;
     state.confirmId = null;
     applyStaticI18n();

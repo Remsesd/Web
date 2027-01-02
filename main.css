@@ -112,7 +112,6 @@
 html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
 }
 
 body {
@@ -154,13 +153,6 @@ body.landing {
   pointer-events: none;
 }
 /* Staging shell for tsParticles while its canvas warms up in a shadow root. */
-.bg-particles-host {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  visibility: hidden;
-}
 
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -2265,9 +2257,7 @@ select.input { cursor: pointer; }
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(5, 6, 7, 0.86);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
+  background: rgba(5, 6, 7, 0.97);
   border-bottom: 1px solid var(--line);
 }
 .lp-header__inner {
@@ -2432,19 +2422,16 @@ select.input { cursor: pointer; }
   height: 13px;
   border-radius: 1px;
   background: var(--brand);
-  animation: lp-blink 1.05s step-end infinite;
 }
 
-/* Slow light sweep across the brand word in the hero. */
+/* Static brand gradient in the hero (no idle animation). */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .lp-hero__name {
-    background: linear-gradient(100deg, var(--text) 0%, var(--text) 30%, var(--brand) 44%, #9cc9ff 50%, var(--brand) 56%, var(--text) 70%, var(--text) 100%);
-    background-size: 240% 100%;
+    background: linear-gradient(100deg, var(--text) 0%, var(--text) 58%, #9cc9ff 82%, var(--brand) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
-    animation: lp-shimmer 9s linear infinite;
   }
 }
 
@@ -2515,7 +2502,7 @@ select.input { cursor: pointer; }
 .lp-now__label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .lp-now__body { display: flex; flex-direction: column; gap: 6px; }
 .lp-now__status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-2); }
-.lp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); flex: none; animation: lp-dot-ping 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
+.lp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); flex: none; }
 .lp-dot--sm { width: 6px; height: 6px; box-shadow: none; animation: none; }
 .lp-now__title { font-size: 1.55rem; letter-spacing: -0.03em; }
 .lp-now__desc { font-size: 13px; line-height: 1.6; color: var(--text-2); }
@@ -2853,14 +2840,6 @@ select.input { cursor: pointer; }
 
 /* ----- Landing tech accents ---------------------------------------------- */
 
-@keyframes lp-blink { 50% { opacity: 0; } }
-@keyframes lp-shimmer { from { background-position: 0% 0; } to { background-position: -240% 0; } }
-@keyframes lp-dot-ping {
-  0% { box-shadow: 0 0 0 0 rgba(77, 159, 255, 0.38); }
-  70% { box-shadow: 0 0 0 10px rgba(77, 159, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(77, 159, 255, 0); }
-}
-
 /* ASCII signature in the footer — decorative, hidden from screen readers. */
 .lp-ascii {
   flex: 1 1 100%;
@@ -3081,5 +3060,22 @@ select.input { cursor: pointer; }
   .lp-card:hover { transform: none; }
   .lp-reveal { opacity: 1 !important; transform: none !important; }
   .lp-gsap-pending { opacity: 1 !important; }
+}
+
+/* Low-power CPUs (Celeron/Pentium, old phones, Data Saver): CSS-only lite
+   mode. Removes every non-essential transition/animation so repaints stay
+   near zero while keeping the same layout and interactions. */
+html[data-low-power="1"] *,
+html[data-low-power="1"] *::before,
+html[data-low-power="1"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-low-power="1"] .lp-hero__name {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--text);
 }
 

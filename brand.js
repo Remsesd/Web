@@ -27,3 +27,20 @@ window.DAMNAY_BRAND = {
     github: "https://github.com/Remsesd/Web"
   }
 };
+
+/* Lightweight hardware capability flag for low-end CPUs (Celeron/Pentium,
+   old phones, Data Saver). Keeps animation-heavy extras optional without
+   changing functionality. All scripts read window.DN.lowPower. */
+(function () {
+  var nav = window.navigator || {};
+  var cores = Number(nav.hardwareConcurrency) || 8;
+  var memory = Number(nav.deviceMemory) || 4;
+  var conn = nav.connection || null;
+  var saveData = Boolean(conn && (conn.saveData || /(^|-)[2]g$/.test(conn.effectiveType || "")));
+  var lowPower = cores <= 4 || memory <= 2 || saveData;
+  var DN = (window.DN = window.DN || {});
+  DN.lowPower = lowPower;
+  if (lowPower && document.documentElement) {
+    document.documentElement.setAttribute("data-low-power", "1");
+  }
+})();

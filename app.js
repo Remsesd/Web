@@ -14,10 +14,10 @@
     return DN.icon(name, cls);
   }
 
+  const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
   function esc(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => (
-      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
-    ));
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ESC_MAP[ch]);
   }
 
   function normText(value) {
@@ -192,6 +192,7 @@
 
   function saveCommunity() {
     writeJSON(KEYS.community, { posts: state.posts });
+    searchCache = null;
   }
 
   function loadGameBest() {
@@ -585,8 +586,10 @@
   const searchInput = $("#search-input");
   const searchResults = $("#search-results");
   let searchReturnFocus = null;
+  let searchCache = null;
 
   function buildSearchEntries() {
+    if (searchCache) return searchCache;
     const entries = [];
     C.areas.forEach((area) => {
       entries.push({
@@ -648,6 +651,11 @@
       href: "#/about",
       group: t("about.title")
     });
+    entries.forEach((entry) => {
+      entry.hay = normText(`${entry.title} ${entry.desc} ${entry.group}`);
+      entry.titleText = normText(entry.title);
+    });
+    searchCache = entries;
     return entries;
   }
 
@@ -658,8 +666,8 @@
     if (tokens.length) {
       const scored = [];
       entries.forEach((entry) => {
-        const hay = normText(`${entry.title} ${entry.desc} ${entry.group}`);
-        const title = normText(entry.title);
+        const hay = entry.hay;
+        const title = entry.titleText;
         if (!tokens.every((token) => hay.includes(token))) return;
         scored.push({ entry, rank: tokens.every((token) => title.includes(token)) ? 0 : 1 });
       });
@@ -766,6 +774,7 @@
     if (lang === DN.i18n.getLang()) return;
     const scrollY = window.scrollY;
     DN.i18n.setLang(lang, true);
+    searchCache = null;
     applyStaticI18n();
     renderProfilePopover();
     renderRoute({ preserveScroll: true, focus: false });
@@ -4339,6 +4348,7 @@
     Object.keys(KEYS).forEach((k) => removeKey(KEYS[k]));
     state.posts = loadCommunity();
     state.gameBest = null;
+    searchCache = null;
     renderProfilePopover();
     const finish = () => {
       renderRoute({ preserveScroll: true });
