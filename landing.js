@@ -91,7 +91,7 @@
      Skipped entirely for reduced-motion users. */
   function setupReveal() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const targets = $$(".lp-hero__copy, .lp-now, .lp-stats, .lp-ai-show__copy, .lp-ai-show__mock, .lp-group__head, .lp-stack__head, .lp-stack__item, .lp-about__copy, .lp-facts, .lp-contact > div, .lp-cards .lp-card, .lp-group__note");
+    const targets = $$(".lp-hero__copy, .lp-visual, .lp-group__head, .lp-stack__head, .lp-stack__item, .lp-about__copy, .lp-facts, .lp-contact > div, .lp-cards .lp-card, .lp-group__note");
     if (!targets.length) return;
 
     const fold = window.innerHeight || document.documentElement.clientHeight || 720;
@@ -137,38 +137,38 @@
     below.forEach((el) => io.observe(el));
   }
 
-  /* Optional 3D tilt on landing cards via vanilla-tilt. Skipped on low-power
-     devices (Celeron/Pentium, Data Saver) where the CSS hover lift is enough.
-     Instantiated lazily on the first pointerenter and destroyed on leave so
-     the initial page stays free of inline style attributes. */
-  function setupTilt() {
-    if (typeof window.VanillaTilt !== "function") return;
-    if (window.DN && window.DN.lowPower) return;
-    const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const coarse = () => window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches;
-    $$(".lp-card").forEach((card) => {
-      let tilt = null;
-      card.addEventListener("pointerenter", () => {
-        if (tilt || reduced() || coarse()) return;
-        try {
-          tilt = new window.VanillaTilt(card, {
-            max: 5,
-            speed: 400,
-            glare: false,
-            scale: 1.01,
-            gyroscope: false
-          });
-        } catch (_) {
-          tilt = null;
-        }
+  /* Interactive ecosystem preview: a small tab set in the hero. Only the
+     selected panel is shown; arrow keys, Home and End move between tabs. */
+  function setupPreviewTabs() {
+    const root = $(".lp-preview");
+    if (!root) return;
+    const tabs = $$("[data-lp-tab]", root);
+    const panels = $$("[data-lp-panel]", root);
+    if (!tabs.length || !panels.length) return;
+
+    function activate(name, focus) {
+      tabs.forEach((tab) => {
+        const on = tab.dataset.lpTab === name;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focus) tab.focus({ preventScroll: true });
       });
-      card.addEventListener("pointerleave", () => {
-        if (!tilt) return;
-        try {
-          tilt.destroy();
-        } catch (_) {}
-        tilt = null;
-        card.removeAttribute("style");
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.lpPanel !== name;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activate(tab.dataset.lpTab, false));
+      tab.addEventListener("keydown", (e) => {
+        let next = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (index + 1) % tabs.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (index - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        activate(tabs[next].dataset.lpTab, true);
       });
     });
   }
@@ -177,8 +177,8 @@
     applyStaticI18n();
     const year = $("[data-year]");
     if (year) year.textContent = String(new Date().getFullYear());
+    setupPreviewTabs();
     setupReveal();
-    setupTilt();
 
     document.addEventListener("click", (e) => {
       const menuBtn = e.target.closest(".lp-menu-btn");

@@ -454,21 +454,17 @@
   function renderEmptyHtml() {
     return (
       '<div class="ai-empty">' +
-        `<div class="ai-empty__icon">${icon("ai")}</div>` +
-        `<p class="ai-empty__eyebrow">${esc(t("ai.emptyEyebrow"))}</p>` +
         `<h2>${esc(t("ai.emptyTitle"))}</h2>` +
         `<p class="ai-empty__body">${esc(t("ai.emptyBody"))}</p>` +
         `<div class="ai-suggestions" role="group" aria-label="${esc(t("ai.suggestionsLabel"))}">` +
           SUGGESTIONS.map(
             (key, idx) =>
               '<button class="suggestion" type="button" data-suggest="' + (idx + 1) + '">' +
-                `<span class="suggestion__num">0${idx + 1}</span>` +
                 `<span class="suggestion__text">${esc(t(key))}</span>` +
                 icon("arrow", "icon icon--sm") +
               "</button>"
           ).join("") +
         "</div>" +
-        '<p class="ai-empty__foot"><span>NO API</span><span>LOCALSTORAGE</span><span>MARKDOWN</span></p>' +
       "</div>"
     );
   }

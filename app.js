@@ -826,7 +826,6 @@
             '<a class="quick-card quick-card--ai" href="ai.html">' +
               `<span class="quick-card__icon">${icon("ai")}</span>` +
               '<span class="quick-card__body">' +
-                `<span class="quick-card__kicker">${t("home.quick.ai.kicker")}</span>` +
                 `<span class="quick-card__title">${t("home.quick.ai.title")}</span>` +
                 `<span class="quick-card__desc">${t("home.quick.ai.desc")}</span>` +
               "</span>" +
@@ -835,7 +834,6 @@
             `<a class="quick-card quick-card--games" href="#/games/${featuredGame.id}">` +
               `<span class="quick-card__icon">${icon("games")}</span>` +
               '<span class="quick-card__body">' +
-                `<span class="quick-card__kicker">${t("home.quick.games.kicker")}</span>` +
                 `<span class="quick-card__title">${t("home.quick.games.title")}</span>` +
                 `<span class="quick-card__desc">${t("home.quick.games.desc")}</span>` +
               "</span>" +
@@ -844,7 +842,6 @@
             '<a class="quick-card quick-card--community" href="#/community">' +
               `<span class="quick-card__icon">${icon("community")}</span>` +
               '<span class="quick-card__body">' +
-                `<span class="quick-card__kicker">${t("home.quick.community.kicker")}</span>` +
                 `<span class="quick-card__title">${t("home.quick.community.title")}</span>` +
                 `<span class="quick-card__desc">${t("home.quick.community.desc")}</span>` +
               "</span>" +
@@ -878,11 +875,13 @@
             '<article class="module module--ai" aria-labelledby="mod-ai-title">' +
               `<div class="module__head"><span class="area-tag area-tag--ai">${icon("ai", "icon icon--sm")}${t("areas.ai")}</span>${pill("simulated")}</div>` +
               '<div class="module__body">' +
-                '<div class="ai-launch" aria-hidden="true">' +
-                  '<span class="ai-launch__tag">CORE SIM · LOCAL</span>' +
-                  '<p class="ai-launch__line"><b>&gt;</b> open /ai.html</p>' +
-                  '<p class="ai-launch__line"><b>&gt;</b> history · model · markdown</p>' +
-                  '<p class="ai-launch__line ai-launch__line--dim">$ no API key required</p>' +
+                '<div class="ai-peek" aria-hidden="true">' +
+                  `<p class="ai-peek__user">${t("home.ai.sampleUser")}</p>` +
+                  '<div class="ai-peek__bot">' +
+                    `<span class="ai-peek__avatar">${icon("ai", "icon icon--sm")}</span>` +
+                    `<p>${t("home.ai.sampleBot")}</p>` +
+                  "</div>" +
+                  `<div class="ai-peek__composer"><span>${t("ai.placeholder")}</span><span class="ai-peek__send">${icon("arrow", "icon icon--sm")}</span></div>` +
                 "</div>" +
                 `<h3 id="mod-ai-title" class="sr-only">${t("areas.ai")}</h3>` +
                 `<p class="module__note">${t("home.ai.note")}</p>` +
@@ -1509,7 +1508,6 @@
         `<div class="notice notice--sim">${icon("info")}<p>${t("ai.banner")}</p></div>` +
         '<section class="ai-hub" aria-labelledby="ai-hub-title">' +
           '<div class="ai-hub__main">' +
-            `<p class="ai-hub__kicker">${icon("ai", "icon icon--sm")}${t("ai.hub.kicker")}</p>` +
             `<h2 id="ai-hub-title">${t("ai.hub.title")}</h2>` +
             `<p>${t("ai.hub.body")}</p>` +
             '<div class="ai-hub__actions">' +
